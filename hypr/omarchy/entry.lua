@@ -1,5 +1,7 @@
+require("omarchy.env")
 require("omarchy.bindings.tiling")
 require("omarchy.bindings.apps")
+require("omarchy.bindings.windows")
 
 require("omarchy.window_rules.osu")
 
