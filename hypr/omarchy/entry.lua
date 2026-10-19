@@ -1,4 +1,4 @@
-require("omarchy.env")
+require("omarchy.other.env")
 require("omarchy.bindings.tiling")
 require("omarchy.bindings.apps")
 require("omarchy.bindings.windows")
