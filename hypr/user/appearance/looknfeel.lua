@@ -3,7 +3,6 @@ hl.config({
     gaps_in = 4,
     gaps_out = 8,
     border_size = 2,
-    allow_tearing = true,
   },
 })
 
@@ -31,14 +30,6 @@ hl.config({
 hl.config({
   cursor = {
     no_hardware_cursors = 1,
-  },
-})
-
--- Force zero scaling interferes with fullscreen tearing on XWayland windows:
--- the window's real size then mismatches the monitor and Hyprland never marks
--- it as a torn candidate. At 1x scale this changes nothing visually.
-hl.config({
-  xwayland = {
-    force_zero_scaling = false,
+    warp_on_change_workspace = 0,
   },
 })

@@ -1,4 +1,4 @@
-local utils = require("omarchy.utils")
+local utils = require("hypr.user.lib.utils")
 
 utils.replace("SUPER + SHIFT + F9", "Change refresh rate to 60hz", function()
   hl.monitor({ output = "DP-1", mode = "1920x1080@60", position = "0x0", scale = 1 })
