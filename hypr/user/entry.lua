@@ -23,6 +23,8 @@ local modules = {
   "rules.opacity",
   "rules.osu",
   "rules.cliamp",
+  "rules.discord",
+  "rules.obs",
 }
 
 for _, module in ipairs(modules) do
