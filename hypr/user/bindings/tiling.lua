@@ -1,4 +1,4 @@
-local utils = require("omarchy.utils")
+local utils = require("hypr.user.lib.utils")
 
 -- Workspace management
 for workspace = 1, 10 do

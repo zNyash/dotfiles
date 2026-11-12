@@ -1,4 +1,4 @@
-local utils = require("omarchy.utils")
+local utils = require("hypr.user.lib.utils")
 
 -- Launcher
 utils.replace("SUPER + R", "Omarchy menu", "omarchy-menu toggle root")
@@ -21,8 +21,12 @@ utils.replace("SUPER + CTRL + SHIFT + P", "Open Pomodoro Panel", "omarchy-shell 
 -- System
 utils.replace("SUPER + ESCAPE", "System menu", "omarchy-menu toggle system")
 
+-- Cliamp Lofi
 utils.replace("SUPER + SHIFT + M", "Open music using cliamp",
   "omarchy-launch-tui cliamp 'https://www.youtube.com/watch?v=rFZHOHl-L8A' --auto-play")
+
+-- Mission Center
+utils.replace("CTRL + SHIFT + ESCAPE", "Open Mission Center (task manager)", "missioncenter")
 
 -- Window grouping
 hl.unbind("SUPER + G")
