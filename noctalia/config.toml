@@ -59,11 +59,12 @@ input_path = "/usr/share/noctalia/assets/templates/btop/btop.theme"
 output_path = "~/.config/btop/themes/noctalia.theme"
 post_hook = "pkill -USR2 -x btop || true"
 
-# Key colors for scripts (browser theme color).
+# Key colors for scripts; its hook re-applies the browser color and rebuilds
+# the recolored GTK theme (bin/noctalia-colors-hook).
 [theme.templates.user.colors]
 input_path = "~/.config/noctalia/templates/colors.env"
 output_path = "~/.local/state/noctalia/colors.env"
-post_hook = "bash ~/.config/dotfiles/bin/shell-colors.d/30-browser noctalia"
+post_hook = "bash ~/.config/dotfiles/bin/noctalia-colors-hook"
 
 # VS Code: written straight into the local "Noctalia" theme extension
 # (its package.json sets _watch, so open windows update live).
