@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Hyprland inactive border = the active primary, darker and desaturated.
+hypr="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/hyprland-colors.lua"
+repo=$(cd "$(dirname "$0")/../../.." && pwd)
+primary=$(grep -oE 'primary = "rgb\([0-9a-fA-F]{6}\)"' "$hypr" | head -1 | grep -oE '[0-9a-fA-F]{6}')
+want=$(lua -e "io.write((dofile('$repo/hypr/user/lib/color.lua').muted('$primary'):match('%x%x%x%x%x%x')))")
+got=$(hyprctl getoption general:col.inactive_border | grep -oE '[0-9a-f]{8}' | head -1)
+if [[ -n $want && ${got:2} == "${want,,}" ]]; then echo "ok   hyprland_inactive_border_is_muted_primary"; exit 0; fi
+echo "FAIL hyprland_inactive_border_is_muted_primary (want $want, got $got)"; exit 1
