@@ -43,6 +43,23 @@ done
 check gtk4_no_gtk3_mix lacks "$g4" " mix("
 check gtk3_no_color_mix lacks "$g3" "color-mix("
 
+# ---------------------------------------------------------------- VS Code, Neovim
+v=$(render vscode-theme.json); n=$(render nvim-colors.lua)
+vs() { jq -r --arg k "$1" '.colors[$k]' "$v"; }
+check vscode_renders [ -s "$v" ]
+check vscode_sidebar_low [ "$(vs sideBar.background)" = "$(role surface_container_low)" ]
+check vscode_tabbar_container [ "$(vs editorGroupHeader.tabsBackground)" = "$(role surface_container)" ]
+check vscode_statusbar_container [ "$(vs statusBar.background)" = "$(role surface_container)" ]
+check vscode_titlebar_container [ "$(vs titleBar.activeBackground)" = "$(role surface_container)" ]
+check vscode_list_selection_neutral [ "$(vs list.activeSelectionBackground)" = "$(role surface_container_highest)" ]
+check vscode_editor_selection_neutral [ "$(vs editor.selectionBackground)" = "$(role surface_container_highest)" ]
+check nvim_renders [ -s "$n" ]
+check nvim_high_is_container_high has "$n" "bg_high = \"$(role surface_container_high)\""
+check nvim_float_high has "$n" 'hl("NormalFloat", { fg = c.fg, bg = c.bg_high })'
+check nvim_menu_high has "$n" 'hl("Pmenu", { fg = c.fg, bg = c.bg_high })'
+check nvim_visual_neutral has "$n" 'hl("Visual", { bg = c.bg_highest })'
+check nvim_no_primary_box lacks "$n" "primary_box"
+
 # A role Noctalia doesn't emit: it writes nothing, so GTK would keep old colors.
 printf 'x {{colors.no_such_role.default.hex}}\n' >"$out/bad.css"
 : >"$out/bad.out"
