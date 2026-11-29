@@ -60,8 +60,9 @@ radio { border-radius: 100%; }
 separator { background-color: {{colors.outline_variant.default.hex}}; }
 frame > border, .frame { border-color: {{colors.outline_variant.default.hex}}; }
 
-/* Notebook pages are main content. */
-notebook > stack:not(:only-child) { background-color: {{colors.surface.default.hex}}; }
+/* Notebook pages one step off the view color: OpenTabletDriver draws its
+   tablet bounds in the view color on a notebook page, so they must differ. */
+notebook > stack:not(:only-child) { background-color: {{colors.surface_container_low.default.hex}}; }
 
 /* Buttons: high, hover and pressed highest. */
 button { background-color: {{colors.surface_container_high.default.hex}}; background-image: none; border-color: transparent; box-shadow: none; }
