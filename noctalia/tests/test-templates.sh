@@ -43,5 +43,62 @@ done
 check gtk4_no_gtk3_mix lacks "$g4" " mix("
 check gtk3_no_color_mix lacks "$g3" "color-mix("
 
+# A role Noctalia doesn't emit: it writes nothing, so GTK would keep old colors.
+printf 'x {{colors.no_such_role.default.hex}}\n' >"$out/bad.css"
+: >"$out/bad.out"
+noctalia theme --theme-json "$fixture" -r "$out/bad.css:$out/bad.out" >/dev/null 2>&1
+check unknown_role_writes_nothing [ ! -s "$out/bad.out" ]
+check templates_use_known_roles_only [ -z "$(grep -ohE '\{\{ *colors\.[a-z_]+' "$templates"/gtk[34].css | sed -E 's/.*colors\.//' | sort -u | while read -r r; do [[ $(role "$r") == "null" ]] && echo "$r"; done)" ]
+
+# ---------------------------------------------------------------- 60-gtk linking
+# (stub gsettings, temp GTK dirs; the built files are the rendered templates)
+select="$repo/bin/shell-colors.d/60-gtk"
+setup() {
+  tmp=$(mktemp -d); mkdir -p "$tmp/stubs" "$tmp/gtk-3.0" "$tmp/gtk-4.0" "$tmp/built" "$tmp/themes/Colloid-Dark-Catppuccin/gtk-4.0/assets"
+  log="$tmp/log"; : >"$log"
+  export STUB_LOG="$log" GTK_LAYERS_DEST="$tmp/built"
+  export GTK_CONFIG_3="$tmp/gtk-3.0" GTK_CONFIG_4="$tmp/gtk-4.0" GTK_THEMES_DIR="$tmp/themes"
+  cp "$g3" "$tmp/built/gtk-3.0.css"; cp "$g4" "$tmp/built/gtk-4.0.css"
+  touch "$tmp/themes/Colloid-Dark-Catppuccin/gtk-4.0/gtk.css" "$tmp/themes/Colloid-Dark-Catppuccin/gtk-4.0/gtk-dark.css"
+  printf '[Settings]\ngtk-theme-name=Colloid-Dark-Catppuccin\n' | tee "$tmp/gtk-3.0/settings.ini" >"$tmp/gtk-4.0/settings.ini"
+  printf '#!/usr/bin/env bash\necho "gsettings $*" >>"$STUB_LOG"\n' >"$tmp/stubs/gsettings"
+  chmod +x "$tmp/stubs/gsettings"
+  oldpath=$PATH; export PATH="$tmp/stubs:$PATH"
+}
+teardown() { rm -rf "$tmp"; PATH=$oldpath; }
+
+setup
+echo "old gruvbox" >"$tmp/gtk-3.0/gtk.css"
+ln -s "$tmp/themes/Colloid-Dark-Catppuccin/gtk-4.0/gtk.css" "$tmp/gtk-4.0/gtk.css"
+ln -s "$tmp/themes/Colloid-Dark-Catppuccin/gtk-4.0/assets" "$tmp/gtk-4.0/assets"
+ln -s "$tmp/themes/Colloid-Dark-Catppuccin/gtk-4.0/gtk-dark.css" "$tmp/gtk-4.0/gtk-dark.css"
+"$select" noctalia
+check noctalia_links_gtk3 [ "$(readlink "$tmp/gtk-3.0/gtk.css")" = "$tmp/built/gtk-3.0.css" ]
+check noctalia_links_gtk4 [ "$(readlink "$tmp/gtk-4.0/gtk.css")" = "$tmp/built/gtk-4.0.css" ]
+check noctalia_backs_up_own_gtk3_css has "$(ls "$tmp"/gtk-3.0/gtk.css.bak.* 2>/dev/null | head -1)" "old gruvbox"
+check noctalia_drops_colloid_assets [ ! -e "$tmp/gtk-4.0/assets" -a ! -e "$tmp/gtk-4.0/gtk-dark.css" ]
+check noctalia_theme_adw_gtk3 has "$tmp/gtk-3.0/settings.ini" "gtk-theme-name=adw-gtk3-dark"
+check noctalia_gtk4_settings_adw_gtk3 has "$tmp/gtk-4.0/settings.ini" "gtk-theme-name=adw-gtk3-dark"
+check noctalia_gsettings_adw_gtk3 has "$log" "gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-dark"
+"$select" omarchy
+check omarchy_unlinks_gtk3 [ ! -e "$tmp/gtk-3.0/gtk.css" ]
+check omarchy_keeps_backup [ -n "$(ls "$tmp"/gtk-3.0/gtk.css.bak.* 2>/dev/null)" ]
+check omarchy_links_colloid_gtk4 [ "$(readlink "$tmp/gtk-4.0/gtk.css")" = "$tmp/themes/Colloid-Dark-Catppuccin/gtk-4.0/gtk.css" ]
+check omarchy_links_colloid_assets [ -L "$tmp/gtk-4.0/assets" ]
+check omarchy_theme_colloid has "$tmp/gtk-3.0/settings.ini" "gtk-theme-name=Colloid-Dark-Catppuccin"
+teardown
+
+setup
+echo "user css" >"$tmp/gtk-3.0/gtk.css"
+"$select" omarchy
+check omarchy_leaves_regular_gtk3_css has "$tmp/gtk-3.0/gtk.css" "user css"
+teardown
+
+setup
+rm "$tmp/built/gtk-3.0.css"
+"$select" noctalia
+check noctalia_without_output_changes_nothing [ ! -e "$tmp/gtk-3.0/gtk.css" -a ! -s "$log" ]
+teardown
+
 ((fails == 0)) && echo "all template checks passed"
 exit $((fails > 0))

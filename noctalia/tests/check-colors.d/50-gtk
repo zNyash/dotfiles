@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
-# GTK: adw-gtk3-dark plus the layered CSS (bin/gtk-layers-build) built from the
-# active palette and linked into ~/.config/gtk-{3,4}.0.
+# GTK: adw-gtk3-dark plus Noctalia's gtk3/gtk4 templates (docs/design-system.md),
+# linked into ~/.config/gtk-{3,4}.0. The same regions must have Luciole's colors.
 env="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/colors.env"
 built="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/gtk"
+luciole="$HOME/.config/luciole/colors.toml"
 primary=$(sed -n 's/^primary=//p' "$env" | tr 'A-F' 'a-f')
 surface=$(sed -n 's/^surface=//p' "$env" | tr 'A-F' 'a-f')
-layer1=$("$(dirname "$0")/../../../bin/layer-ladder" "$surface" | sed -n 's/^layer1=//p')
+lu() { sed -n '/^\[colors\]/,/^\[/p' "$luciole" | sed -n "s/^$1 = \"\(#[0-9a-fA-F]*\)\"/\1/p" | tr 'A-F' 'a-f'; }
 fails=0
 t() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fails=1; fi; }
 t gtk3_css_accent_is_primary 'grep -qF "@define-color accent_bg_color $primary;" "$built/gtk-3.0.css"'
 t gtk4_css_accent_is_primary 'grep -qF "@define-color accent_bg_color $primary;" "$built/gtk-4.0.css"'
 t gtk4_window_is_palette_surface 'grep -qF "@define-color window_bg_color $surface;" "$built/gtk-4.0.css"'
-t gtk4_view_is_ladder_layer1 'grep -qF "@define-color view_bg_color $layer1;" "$built/gtk-4.0.css"'
+t gtk4_sidebar_is_lucioles 'grep -qF "@define-color sidebar_bg_color $(lu surface_container_low);" "$built/gtk-4.0.css"'
+t gtk4_popover_is_lucioles 'grep -qF "@define-color popover_bg_color $(lu surface_container_high);" "$built/gtk-4.0.css"'
+t gtk3_sidebar_is_lucioles 'grep -qF "@define-color sidebar_bg_color $(lu surface_container_low);" "$built/gtk-3.0.css"'
 t gtk_theme_adw_gtk3 '[[ $(gsettings get org.gnome.desktop.interface gtk-theme) == "'"'"'adw-gtk3-dark'"'"'" ]]'
 t gtk3_css_linked '[[ $(readlink -f "$HOME/.config/gtk-3.0/gtk.css") == "$built/gtk-3.0.css" ]]'
 t gtk4_css_linked '[[ $(readlink -f "$HOME/.config/gtk-4.0/gtk.css") == "$built/gtk-4.0.css" ]]'
