@@ -5,12 +5,15 @@ o.bind("SUPER + R", "Launcher", { menu = "root" })
 o.bind("SUPER + N", "Notification center", { ipc = "notifications.showHistory" })
 o.bind("SUPER + CTRL + W", "Wallpaper switcher", { menu = "background" })
 o.bind("SUPER + CTRL + L", "Lock", "omarchy-system-lock")
+o.bind("SUPER + ESCAPE", "Session menu", { menu = "system" })
 o.bind("SUPER + SHIFT + SLASH", "Keybindings", "omarchy-menu-keybindings")
 o.bind("SUPER + CTRL + V", "Clipboard manager", { panel = "omarchy.clipboard" })
 
--- Alt-Tab switcher (vbrosseau.alttab Omarchy shell plugin):
--- SUPER/ALT + TAB, with SHIFT for reverse.
+-- Alt-Tab switcher (vbrosseau.alttab Omarchy shell plugin) on SUPER + TAB,
+-- with SHIFT for reverse. The plugin also takes ALT + TAB; give that back to
+-- plain window cycling on this workspace (bindings/windows.lua).
 dofile(os.getenv("HOME") .. "/.config/omarchy/plugins/vbrosseau.alttab/omarchy-plugin/alttab-bindings.lua")
+require("hypr.user.bindings.windows").bind_alt_tab()
 
 -- Volume with the Omarchy OSD (same commands as Omarchy's media.lua).
 o.bind("XF86AudioRaiseVolume", "Volume up", { audio = "raise" }, { locked = true, repeating = true })
