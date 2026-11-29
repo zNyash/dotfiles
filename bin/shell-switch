@@ -12,7 +12,7 @@ set -u
 profile_file=${SHELL_SWITCH_PROFILE_FILE:-$HOME/.config/hypr/user/shell}
 omarchy_shell_dir=/usr/share/omarchy/shell
 
-current=$(tr -d '[:space:]' <"$profile_file" 2>/dev/null)
+current=$(tr -d '[:space:]' 2>/dev/null <"$profile_file")
 [[ $current == noctalia ]] || current=omarchy
 
 target=${1:-}
