@@ -15,7 +15,7 @@ setup() {
   export SHELL_SWITCH_REAL_LAUNCHER="$tmp/stubs/real-launcher"
   export STUB_LOG="$log" STUB_DIR="$tmp"
   # Generic stub: log argv.
-  for cmd in real-launcher systemd-cat noctalia quickshell pkill notify-send shell-switch-colors; do
+  for cmd in real-launcher systemd-cat noctalia quickshell notify-send shell-switch-colors; do
     cat >"$tmp/stubs/$cmd" <<'EOF'
 #!/usr/bin/env bash
 echo "$(basename "$0") $*" >>"$STUB_LOG"
@@ -26,16 +26,22 @@ EOF
   cat >"$tmp/stubs/pgrep" <<'EOF'
 #!/usr/bin/env bash
 echo "pgrep $*" >>"$STUB_LOG"
-[[ -e $STUB_DIR/noctalia-running ]]
+[[ -e $STUB_DIR/noctalia-running || -e $STUB_DIR/started ]]
 EOF
   # hyprctl: configerrors prints $STUB_DIR/configerrors if present.
   cat >"$tmp/stubs/hyprctl" <<'EOF'
 #!/usr/bin/env bash
 echo "hyprctl $*" >>"$STUB_LOG"
 if [[ $1 == configerrors && -e $STUB_DIR/configerrors ]]; then cat "$STUB_DIR/configerrors"; fi
+if [[ $1 == dispatch && $2 == *exec_cmd* && ! -e $STUB_DIR/no-start ]]; then touch "$STUB_DIR/started"; fi
 exit 0
 EOF
-  chmod +x "$tmp/stubs/pgrep" "$tmp/stubs/hyprctl"
+  cat >"$tmp/stubs/pkill" <<'EOF'
+#!/usr/bin/env bash
+echo "pkill $*" >>"$STUB_LOG"
+rm -f "$STUB_DIR/noctalia-running"
+EOF
+  chmod +x "$tmp/stubs/pgrep" "$tmp/stubs/hyprctl" "$tmp/stubs/pkill"
   export PATH="$tmp/stubs:$PATH"
 }
 teardown() { rm -rf "$tmp"; PATH=${PATH#*stubs:}; }
@@ -95,6 +101,20 @@ check switch_stops_noctalia logged "pkill -x noctalia"
 teardown
 
 setup
+echo noctalia >"$SHELL_SWITCH_PROFILE_FILE"
+touch "$tmp/noctalia-running"
+cat >"$tmp/stubs/noctalia" <<'EOF'
+#!/usr/bin/env bash
+echo "noctalia $*" >>"$STUB_LOG"
+[[ "$1 $2" == "msg wallpaper-get" ]] && echo /walls/current.png
+exit 0
+EOF
+chmod +x "$tmp/stubs/noctalia"
+"$switch" omarchy >/dev/null
+check switch_passes_noctalia_wallpaper_to_omarchy logged "shell-switch-colors omarchy --wallpaper /walls/current.png"
+teardown
+
+setup
 echo omarchy >"$SHELL_SWITCH_PROFILE_FILE"
 echo "error in bindings.lua" >"$tmp/configerrors"
 "$switch" noctalia >/dev/null 2>&1
@@ -111,6 +131,16 @@ echo omarchy >"$SHELL_SWITCH_PROFILE_FILE"
 rc=$?
 check rejects_unknown_target_exit [ "$rc" -eq 2 ]
 check rejects_unknown_target_profile_unchanged profile_is omarchy
+teardown
+
+setup
+echo omarchy >"$SHELL_SWITCH_PROFILE_FILE"
+touch "$tmp/no-start"
+SHELL_SWITCH_START_TIMEOUT=1 "$switch" noctalia >/dev/null 2>&1
+rc=$?
+check start_failure_exit_code [ "$rc" -eq 3 ]
+check start_failure_retries_once [ "$(grep -c 'exec_cmd("omarchy-launch-shell")' "$log")" -eq 2 ]
+check start_failure_notifies logged "notify-send -u critical"
 teardown
 
 ((fails == 0)) && echo "all shell-switch tests passed"

@@ -46,10 +46,35 @@ stop_noctalia() {
   for _ in $(seq 50); do pgrep -x noctalia >/dev/null || return 0; sleep 0.1; done
 }
 
+# Noctalia's wallpaper, read while it still runs, carries over to Omarchy.
+wallpaper=""
+[[ $target == omarchy ]] && pgrep -x noctalia >/dev/null && wallpaper=$(noctalia msg wallpaper-get 2>/dev/null)
+
 stop_omarchy
 stop_noctalia
 
-hyprctl dispatch 'hl.dsp.exec_cmd("omarchy-launch-shell")' >/dev/null
-shell-switch-colors "$target"
+# Start through the wrapper under Hyprland; confirm it came up, retry once.
+start_timeout=${SHELL_SWITCH_START_TIMEOUT:-10}
+shell_up() {
+  if [[ $target == noctalia ]]; then pgrep -x noctalia >/dev/null; else pgrep -x quickshell >/dev/null; fi
+}
+start_shell() {
+  hyprctl dispatch 'hl.dsp.exec_cmd("omarchy-launch-shell")' >/dev/null
+  local deadline=$((SECONDS + start_timeout))
+  until shell_up; do
+    ((SECONDS >= deadline)) && return 1
+    sleep 0.2
+  done
+}
+if ! start_shell && ! start_shell; then
+  echo "The $target shell did not start (journalctl --user -t omarchy-launch-shell)." >&2
+  notify-send -u critical "Shell" "$target did not start; run shell-switch $target again" 2>/dev/null
+  exit 3
+fi
+if [[ $target == omarchy && -n $wallpaper ]]; then
+  shell-switch-colors omarchy --wallpaper "$wallpaper"
+else
+  shell-switch-colors "$target"
+fi
 notify-send "Shell" "Switched to $target" 2>/dev/null
 echo "Switched to $target"

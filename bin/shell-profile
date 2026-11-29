@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Print the active shell profile: "omarchy" or "noctalia" (default omarchy).
+# Source of truth: ~/.config/hypr/user/shell.
+profile=$(tr -d '[:space:]' <"${SHELL_SWITCH_PROFILE_FILE:-$HOME/.config/hypr/user/shell}" 2>/dev/null)
+[[ $profile == noctalia ]] && echo noctalia || echo omarchy
