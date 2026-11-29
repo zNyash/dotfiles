@@ -40,8 +40,17 @@ for f in "$g4" "$g3"; do
   check "square $n" has "$f" "border-radius: 0"
   check "no_primary_selection $n" lacks "$f" ":selected { background-color: $(role primary)"
 done
-check gtk4_no_gtk3_mix lacks "$g4" " mix("
+# GTK 3's mix() anywhere in GTK 4 (also inside image(mix(...))) breaks the sheet.
+check gtk4_no_gtk3_mix bash -c "! grep -qE '(^|[^-a-z])mix\\(' '$g4'"
+check mix_check_sees_nested_mix grep -qE '(^|[^-a-z])mix\(' "$g3"
 check gtk3_no_color_mix lacks "$g3" "color-mix("
+# OpenTabletDriver draws its tablet bounds in the view color on a notebook
+# page: the page must differ from the view or the bounds vanish.
+check gtk3_notebook_page_low has "$g3" "notebook > stack:not(:only-child) { background-color: $(role surface_container_low); }"
+check gtk3_eto_line_probe has "$g3" "widget { background-color: $(role outline_variant); }"
+# Only the gtk4 template's post_hook links GTK (it renders last; hooks run
+# right after their own template), not the colors hook that renders first.
+check colors_hook_does_not_link_gtk lacks "$repo/bin/noctalia-colors-hook" "60-gtk"
 
 # ---------------------------------------------------------------- VS Code, Neovim
 v=$(render vscode-theme.json); n=$(render nvim-colors.lua)
@@ -50,6 +59,7 @@ check vscode_renders [ -s "$v" ]
 check vscode_sidebar_low [ "$(vs sideBar.background)" = "$(role surface_container_low)" ]
 check vscode_tabbar_container [ "$(vs editorGroupHeader.tabsBackground)" = "$(role surface_container)" ]
 check vscode_statusbar_container [ "$(vs statusBar.background)" = "$(role surface_container)" ]
+check vscode_widget_high [ "$(vs editorWidget.background)" = "$(role surface_container_high)" ]
 check vscode_titlebar_container [ "$(vs titleBar.activeBackground)" = "$(role surface_container)" ]
 check vscode_list_selection_neutral [ "$(vs list.activeSelectionBackground)" = "$(role surface_container_highest)" ]
 check vscode_editor_selection_neutral [ "$(vs editor.selectionBackground)" = "$(role surface_container_highest)" ]

@@ -64,7 +64,9 @@ output_path = "~/.config/btop/themes/noctalia.theme"
 post_hook = "pkill -USR2 -x btop || true"
 
 # GTK 3/4: colors from docs/design-system.md, on adw-gtk3-dark / libadwaita.
-# 60-gtk links them into ~/.config/gtk-{3,4}.0 and reloads GTK 3 apps.
+# 60-gtk links them into ~/.config/gtk-{3,4}.0 and reloads GTK 3 apps. Only gtk4
+# runs it: Noctalia runs each post_hook right after its own template, in id
+# order (colors, gtk3, gtk4, ...), so after gtk4 both files are written.
 [theme.templates.user.gtk3]
 input_path = "~/.config/noctalia/templates/gtk3.css"
 output_path = "~/.local/state/noctalia/gtk/gtk-3.0.css"
@@ -74,8 +76,8 @@ input_path = "~/.config/noctalia/templates/gtk4.css"
 output_path = "~/.local/state/noctalia/gtk/gtk-4.0.css"
 post_hook = "bash ~/.config/dotfiles/bin/shell-colors.d/60-gtk noctalia"
 
-# Key colors for scripts; its hook re-applies the browser color and links the
-# GTK CSS (bin/noctalia-colors-hook).
+# Key colors for scripts; its hook re-applies the browser color
+# (bin/noctalia-colors-hook).
 [theme.templates.user.colors]
 input_path = "~/.config/noctalia/templates/colors.env"
 output_path = "~/.local/state/noctalia/colors.env"
