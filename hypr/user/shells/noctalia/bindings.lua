@@ -5,6 +5,8 @@ local function msg(args)
 end
 
 o.bind("SUPER + R", "Launcher", msg("panel-toggle launcher"))
+o.bind("SUPER + N", "Notification center", msg("panel-toggle control-center notifications"))
+o.bind("SUPER + CTRL + W", "Wallpaper switcher", msg("panel-toggle wallpaper"))
 o.bind("SUPER + CTRL + L", "Lock", msg("session lock"))
 -- Same key as Omarchy's clipboard manager (default bindings/clipboard.lua).
 o.bind("SUPER + CTRL + V", "Clipboard manager", msg("panel-toggle clipboard"))

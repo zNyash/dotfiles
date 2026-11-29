@@ -8,6 +8,9 @@
 --   SUPER+ALT        window placement and precision
 --   SUPER+CTRL       system and tools
 --   SUPER+SHIFT+ALT  web apps and terminal apps by first letter
+--   Shell keys (shells/<profile>/bindings.lua): every profile binds the same
+--   keys with the same descriptions; only the backend differs. A key that one
+--   shell can't back doesn't get added. List them in tests/keymap.shared.txt.
 --   HJKL are for directions only. Use key names (1, minus), not code:N, so
 --   tests/check-keymap.sh can verify them. Add new keys to tests/keymap.*.txt.
 require("hypr.user.lib.utils").load("hypr.user.bindings", {
