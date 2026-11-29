@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Tests for bin/noctalia-palette-sync with a stub `noctalia`.
+#   bin/tests/test-noctalia-palette-sync.sh
+set -uo pipefail
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+sync="$repo/bin/noctalia-palette-sync"
+fails=0
+
+setup() {
+  tmp=$(mktemp -d); mkdir -p "$tmp/stubs" "$tmp/palettes"
+  log="$tmp/log"; : >"$log"
+  export STUB_LOG="$log" STUB_DIR="$tmp"
+  export NOCTALIA_PALETTE_DIR="$tmp/palettes" NOCTALIA_APPS_TEMPLATES="$tmp/apps.toml"
+  echo /walls/a.png >"$tmp/wallpaper"
+  roles='"primary":"#c8c0f3","on_primary":"#302b53","secondary":"#c9c3da","on_secondary":"#312e40","tertiary":"#efb6d7","on_tertiary":"#4a2539","error":"#ffb4ab","on_error":"#690005","surface":"#141316","on_surface":"#e5e1e5","surface_variant":"#48464e","on_surface_variant":"#c9c5cf","outline":"#938f99","shadow":"#000000","hover":"#efb6d7","on_hover":"#4a2539","terminal_background":"#141316","terminal_foreground":"#e5e1e5","terminal_cursor":"#e5e1e5","terminal_cursor_text":"#141316","terminal_selection_bg":"#48464e","terminal_selection_fg":"#e5e1e5","terminal_normal_black":"#1c1b1f","terminal_normal_red":"#f2b8b5","terminal_normal_green":"#b8f2c4","terminal_normal_yellow":"#f2e2b8","terminal_normal_blue":"#b8c7f2","terminal_normal_magenta":"#e2b8f2","terminal_normal_cyan":"#b8eef2","terminal_normal_white":"#e5e1e5","terminal_bright_black":"#48464e","terminal_bright_red":"#ffd0cd","terminal_bright_green":"#d0ffdb","terminal_bright_yellow":"#fff2d0","terminal_bright_blue":"#d0dcff","terminal_bright_magenta":"#f2d0ff","terminal_bright_cyan":"#d0fcff","terminal_bright_white":"#ffffff"'
+  echo "{\"dark\":{$roles},\"light\":{${roles//#141316/#fdf8fd}}}" >"$tmp/fixture.json"
+  cat >"$tmp/stubs/noctalia" <<'STUB'
+#!/usr/bin/env bash
+echo "noctalia $*" >>"$STUB_LOG"
+case "$1 $2" in
+  "msg wallpaper-get") cat "$STUB_DIR/wallpaper" ;;
+  theme\ *) [[ " $* " == *" --both "* ]] && cat "$STUB_DIR/fixture.json" ;;
+esac
+exit 0
+STUB
+  chmod +x "$tmp/stubs/noctalia"
+  export PATH="$tmp/stubs:$PATH"
+}
+teardown() { rm -rf "$tmp"; PATH=${PATH#*stubs:}; }
+check() { local n=$1; shift; if "$@"; then echo "ok   $n"; else echo "FAIL $n"; cat "$log"; fails=$((fails + 1)); fi; }
+pal() { jq -r "$1" "$tmp/palettes/wallpaper-layer.json" 2>/dev/null; }
+logged() { grep -qF -- "$1" "$log"; }
+
+setup
+"$sync"
+check hover_is_on_surface_at_8_percent [ "$(pal .dark.mHover)" = "#e5e1e514" ]
+check on_hover_is_on_surface [ "$(pal .dark.mOnHover)" = "#e5e1e5" ]
+check maps_roles [ "$(pal .dark.mPrimary)" = "#c8c0f3" ]
+check maps_terminal [ "$(pal .dark.terminal.normal.red)" = "#f2b8b5" ]
+check has_light_variant [ "$(pal .light.mSurface)" = "#fdf8fd" ]
+check generates_from_current_wallpaper logged "noctalia theme /walls/a.png --both --scheme m3-content"
+check selects_custom_palette logged "noctalia msg color-scheme-set custom wallpaper-layer"
+check renders_app_templates_from_wallpaper logged "noctalia theme /walls/a.png --dark --scheme m3-content -c $tmp/apps.toml"
+teardown
+
+setup
+touch "$tmp/b.png"
+"$sync" "$tmp/b.png"
+check uses_image_argument logged "noctalia theme $tmp/b.png --both"
+teardown
+
+setup
+"$sync" DP-1
+check ignores_non_file_argument logged "noctalia theme /walls/a.png --both"
+teardown
+
+setup
+: >"$tmp/wallpaper"
+"$sync"
+check no_wallpaper_is_a_noop [ ! -e "$tmp/palettes/wallpaper-layer.json" ]
+teardown
+
+setup
+NOCTALIA_HOVER_ALPHA=1f "$sync"
+check hover_alpha_is_configurable [ "$(pal .dark.mHover)" = "#e5e1e51f" ]
+teardown
+
+((fails == 0)) && echo "all palette-sync tests passed"
+exit $((fails > 0))

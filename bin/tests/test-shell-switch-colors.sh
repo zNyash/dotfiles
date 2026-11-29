@@ -17,7 +17,7 @@ setup() {
   export SHELL_SWITCH_COLORS_D="$tmp/colors.d"
   export SHELL_SWITCH_READY_TIMEOUT=1
   printf '#!/usr/bin/env bash\necho "omarchy-theme-set $* wait=${OMARCHY_THEME_WAIT:-} skipbg=${OMARCHY_THEME_SKIP_BACKGROUND:-}" >>"$STUB_LOG"\n' >"$tmp/stubs/omarchy-theme-set"
-  for cmd in omarchy-theme-bg-set omarchy-shell shell-switch-colors omazed; do
+  for cmd in omarchy-theme-bg-set omarchy-shell shell-switch-colors omazed noctalia-palette-sync; do
     printf '#!/usr/bin/env bash\necho "%s $*" >>"$STUB_LOG"\n' "$cmd" >"$tmp/stubs/$cmd"
   done
   # noctalia: wallpaper-get prints $STUB_DIR/noctalia-wallpaper contents.
@@ -54,13 +54,13 @@ guard="$repo/omarchy-hooks/theme-set.d/zz-noctalia-guard"
 setup
 "$colors" noctalia
 check noctalia_takes_omarchy_wallpaper logged "noctalia msg wallpaper-set $tmp/omarchy-bg.png"
-check noctalia_applies_templates logged "noctalia msg templates-apply"
+check noctalia_syncs_palette_and_templates logged "noctalia-palette-sync"
 teardown
 
 setup
 "$colors" noctalia --keep-wallpaper
 check keep_wallpaper_skips_wallpaper_set not_logged "wallpaper-set"
-check keep_wallpaper_still_applies_templates logged "noctalia msg templates-apply"
+check keep_wallpaper_still_syncs logged "noctalia-palette-sync"
 teardown
 
 setup

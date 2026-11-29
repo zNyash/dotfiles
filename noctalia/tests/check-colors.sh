@@ -10,7 +10,7 @@ state=${XDG_STATE_HOME:-$HOME/.local/state}/noctalia
 
 start=$(date +%s)
 sleep 1
-noctalia msg templates-apply >/dev/null
+noctalia-palette-sync
 sleep 3
 
 # Hyprland borders
