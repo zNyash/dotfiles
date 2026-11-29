@@ -1,15 +1,43 @@
 #!/usr/bin/env bash
-# GTK 3 theme name and the GTK 4 / libadwaita links in ~/.config/gtk-4.0.
+# GTK per profile.
+#   noctalia: adw-gtk3-dark theme + the layered CSS from gtk-layers-build,
+#             linked as ~/.config/gtk-3.0/gtk.css and ~/.config/gtk-4.0/gtk.css.
+#   omarchy:  Colloid-Dark-Catppuccin (GTK 3 theme, GTK 4 links into it).
+# A regular file at a link path (not made by this script) is moved aside once.
+gtk3=${GTK_CONFIG_3:-$HOME/.config/gtk-3.0}
+gtk4=${GTK_CONFIG_4:-$HOME/.config/gtk-4.0}
+themes=${GTK_THEMES_DIR:-$HOME/.local/share/themes}
+built=${GTK_LAYERS_DEST:-${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/gtk}
+
+link() { # target path
+  if [[ -e $2 && ! -L $2 ]]; then mv "$2" "$2.bak.$(date +%Y%m%d%H%M%S)"; fi
+  ln -sfn "$1" "$2"
+}
+unlink_ours() { # path prefix: remove path if it is a link into prefix
+  [[ -L $1 && $(readlink "$1") == "$2"/* ]] && rm -f "$1"
+  return 0
+}
+
+mkdir -p "$gtk3" "$gtk4"
 case $1 in
-  noctalia) name=Colloid-Dark-Noctalia ;;
-  *) name=Colloid-Dark-Catppuccin ;;
+  noctalia)
+    name=adw-gtk3-dark
+    [[ -f $built/gtk-3.0.css && -f $built/gtk-4.0.css ]] || exit 0
+    link "$built/gtk-3.0.css" "$gtk3/gtk.css"
+    link "$built/gtk-4.0.css" "$gtk4/gtk.css"
+    for f in gtk-dark.css assets; do unlink_ours "$gtk4/$f" "$themes"; done
+    ;;
+  *)
+    name=Colloid-Dark-Catppuccin
+    theme="$themes/$name"
+    [[ -d $theme ]] || exit 0
+    unlink_ours "$gtk3/gtk.css" "$built"
+    for f in gtk.css gtk-dark.css assets; do
+      [[ -e $theme/gtk-4.0/$f ]] && link "$theme/gtk-4.0/$f" "$gtk4/$f"
+    done
+    ;;
 esac
-theme="$HOME/.local/share/themes/$name"
-[[ -d $theme ]] || exit 0
-for f in gtk.css gtk-dark.css assets; do
-  [[ -e $theme/gtk-4.0/$f ]] && ln -sfn "$theme/gtk-4.0/$f" "$HOME/.config/gtk-4.0/$f"
-done
-sed -i "s/^gtk-theme-name=.*/gtk-theme-name=$name/" "$HOME/.config/gtk-3.0/settings.ini" 2>/dev/null
+sed -i "s/^gtk-theme-name=.*/gtk-theme-name=$name/" "$gtk3/settings.ini" "$gtk4/settings.ini" 2>/dev/null
 # Flip away and back so running GTK 3 apps reload even when the name is unchanged.
 gsettings set org.gnome.desktop.interface gtk-theme Adwaita
 gsettings set org.gnome.desktop.interface gtk-theme "$name"

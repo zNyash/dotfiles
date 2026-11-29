@@ -2,5 +2,5 @@
 # Noctalia "colors" template post hook: runs after every palette change.
 d=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
 "$d/shell-colors.d/30-browser" noctalia
-"$d/gtk-noctalia-build" && "$d/shell-colors.d/60-gtk" noctalia
+"$d/gtk-layers-build" && "$d/shell-colors.d/60-gtk" noctalia
 exit 0

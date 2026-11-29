@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
-# GTK: recolored Colloid theme built from Noctalia colors and selected.
+# GTK: adw-gtk3-dark plus the layered CSS (bin/gtk-layers-build) built from the
+# active palette and linked into ~/.config/gtk-{3,4}.0.
 env="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/colors.env"
-theme="$HOME/.local/share/themes/Colloid-Dark-Noctalia"
+built="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/gtk"
 primary=$(sed -n 's/^primary=//p' "$env" | tr 'A-F' 'a-f')
+surface=$("$(dirname "$0")/../../../bin/layer-ladder" "$primary" | sed -n 's/^surface=//p')
 fails=0
 t() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fails=1; fi; }
-t gtk3_css_uses_noctalia_primary 'grep -qi -- "$primary" "$theme/gtk-3.0/gtk.css"'
-t gtk3_css_has_no_catppuccin_accent '! grep -qi "#8caaee" "$theme/gtk-3.0/gtk.css"'
-t gtk4_css_uses_noctalia_primary 'grep -qi -- "$primary" "$theme/gtk-4.0/gtk.css"'
-t gtk_theme_selected '[[ $(gsettings get org.gnome.desktop.interface gtk-theme) == "'"'"'Colloid-Dark-Noctalia'"'"'" ]]'
-t gtk4_libadwaita_link '[[ $(readlink -f "$HOME/.config/gtk-4.0/gtk.css") == "$theme/gtk-4.0/gtk.css" ]]'
+t gtk3_css_accent_is_primary 'grep -qF "@define-color accent_bg_color $primary;" "$built/gtk-3.0.css"'
+t gtk4_css_accent_is_primary 'grep -qF "@define-color accent_bg_color $primary;" "$built/gtk-4.0.css"'
+t gtk4_window_is_ladder_surface 'grep -qF "@define-color window_bg_color $surface;" "$built/gtk-4.0.css"'
+t gtk_theme_adw_gtk3 '[[ $(gsettings get org.gnome.desktop.interface gtk-theme) == "'"'"'adw-gtk3-dark'"'"'" ]]'
+t gtk3_css_linked '[[ $(readlink -f "$HOME/.config/gtk-3.0/gtk.css") == "$built/gtk-3.0.css" ]]'
+t gtk4_css_linked '[[ $(readlink -f "$HOME/.config/gtk-4.0/gtk.css") == "$built/gtk-4.0.css" ]]'
+t gtk4_no_colloid_assets '[[ ! -e "$HOME/.config/gtk-4.0/assets" ]]'
 exit $fails

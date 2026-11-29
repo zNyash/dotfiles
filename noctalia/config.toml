@@ -68,7 +68,7 @@ output_path = "~/.config/btop/themes/noctalia.theme"
 post_hook = "pkill -USR2 -x btop || true"
 
 # Key colors for scripts; its hook re-applies the browser color and rebuilds
-# the recolored GTK theme (bin/noctalia-colors-hook).
+# the layered GTK CSS (bin/noctalia-colors-hook).
 [theme.templates.user.colors]
 input_path = "~/.config/noctalia/templates/colors.env"
 output_path = "~/.local/state/noctalia/colors.env"
