@@ -58,6 +58,12 @@ radio { border-radius: 100%; }
 
 /* Lines */
 separator { background-color: {{colors.outline_variant.default.hex}}; }
+/* Splitters (OpenTabletDriver's panes): no bar, the panes' shades separate
+   them. Without this the wide handle fills with the line color. */
+paned > separator, paned > separator.wide {
+  background-color: transparent; background-image: none; border: none;
+  box-shadow: none; min-width: 1px; min-height: 1px;
+}
 frame > border, .frame { border-color: {{colors.outline_variant.default.hex}}; }
 
 /* Notebook pages one step off the view color: OpenTabletDriver draws its

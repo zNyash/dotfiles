@@ -47,6 +47,8 @@ check gtk3_no_color_mix lacks "$g3" "color-mix("
 # OpenTabletDriver draws its tablet bounds in the view color on a notebook
 # page: the page must differ from the view or the bounds vanish.
 check gtk3_notebook_page_low has "$g3" "notebook > stack:not(:only-child) { background-color: $(role surface_container_low); }"
+# GTK 3 splitters (OpenTabletDriver's panes): no bar, the panes' shades separate them.
+check gtk3_no_splitter_bar has "$g3" "paned > separator, paned > separator.wide {"
 check gtk3_eto_line_probe has "$g3" "widget { background-color: $(role outline_variant); }"
 # Only the gtk4 template's post_hook links GTK (it renders last; hooks run
 # right after their own template), not the colors hook that renders first.
