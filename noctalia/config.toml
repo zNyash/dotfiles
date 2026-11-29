@@ -32,12 +32,12 @@ directory = "/home/nyash/Wallpapers"
 
 [theme]
 mode = "dark"
-# Wallpaper colors through the custom palette "wallpaper-layer", which
+# Wallpaper colors through the custom palette "wallpaper-layer-a" (or -b), which
 # bin/noctalia-palette-sync regenerates on every wallpaper change: same colors
 # as the wallpaper scheme, but hover is on_surface at 8% (a layer) instead of
 # a solid accent fill.
 source = "custom"
-custom_palette = "wallpaper-layer"
+custom_palette = "wallpaper-layer-a"
 wallpaper_scheme = "m3-content"
 
   [theme.templates]

@@ -19,6 +19,7 @@ setup() {
 echo "noctalia $*" >>"$STUB_LOG"
 case "$1 $2" in
   "msg wallpaper-get") cat "$STUB_DIR/wallpaper" ;;
+  "msg color-scheme-get") cat "$STUB_DIR/scheme" 2>/dev/null ;;
   theme\ *) [[ " $* " == *" --both "* ]] && cat "$STUB_DIR/fixture.json" ;;
 esac
 exit 0
@@ -28,18 +29,21 @@ STUB
 }
 teardown() { rm -rf "$tmp"; PATH=${PATH#*stubs:}; }
 check() { local n=$1; shift; if "$@"; then echo "ok   $n"; else echo "FAIL $n"; cat "$log"; fails=$((fails + 1)); fi; }
-pal() { jq -r "$1" "$tmp/palettes/wallpaper-layer.json" 2>/dev/null; }
+# The palette written last (sync alternates wallpaper-layer-a / -b).
+pal() { jq -r "$1" "$(ls -t "$tmp"/palettes/wallpaper-layer-*.json | head -1)" 2>/dev/null; }
 logged() { grep -qF -- "$1" "$log"; }
 
 setup
 "$sync"
-check hover_is_on_surface_at_8_percent [ "$(pal .dark.mHover)" = "#e5e1e514" ]
+# surface #141316 + 8% of on_surface #e5e1e5 = #252327 (Noctalia ignores alpha)
+check hover_is_solid_8_percent_layer [ "$(pal .dark.mHover)" = "#252327" ]
+check light_hover_blends_over_light_surface [ "$(pal .light.mHover)" = "#fbf6fb" ]
 check on_hover_is_on_surface [ "$(pal .dark.mOnHover)" = "#e5e1e5" ]
 check maps_roles [ "$(pal .dark.mPrimary)" = "#c8c0f3" ]
 check maps_terminal [ "$(pal .dark.terminal.normal.red)" = "#f2b8b5" ]
 check has_light_variant [ "$(pal .light.mSurface)" = "#fdf8fd" ]
 check generates_from_current_wallpaper logged "noctalia theme /walls/a.png --both --scheme m3-content"
-check selects_custom_palette logged "noctalia msg color-scheme-set custom wallpaper-layer"
+check selects_palette_a_first logged "noctalia msg color-scheme-set custom wallpaper-layer-a"
 check renders_app_templates_from_wallpaper logged "noctalia theme /walls/a.png --dark --scheme m3-content -c $tmp/apps.toml"
 teardown
 
@@ -57,12 +61,25 @@ teardown
 setup
 : >"$tmp/wallpaper"
 "$sync"
-check no_wallpaper_is_a_noop [ ! -e "$tmp/palettes/wallpaper-layer.json" ]
+check no_wallpaper_is_a_noop [ -z "$(ls "$tmp/palettes")" ]
 teardown
 
 setup
-NOCTALIA_HOVER_ALPHA=1f "$sync"
-check hover_alpha_is_configurable [ "$(pal .dark.mHover)" = "#e5e1e51f" ]
+NOCTALIA_HOVER_LAYER=50 "$sync"
+check hover_layer_strength_is_configurable [ "$(pal .dark.mHover)" = "#7d7a7e" ]
+teardown
+
+setup
+echo "custom wallpaper-layer-a" >"$tmp/scheme"
+"$sync"
+check alternates_to_b_when_a_is_active logged "noctalia msg color-scheme-set custom wallpaper-layer-b"
+check b_file_written [ -s "$tmp/palettes/wallpaper-layer-b.json" ]
+teardown
+
+setup
+echo "custom wallpaper-layer-b" >"$tmp/scheme"
+"$sync"
+check alternates_back_to_a logged "noctalia msg color-scheme-set custom wallpaper-layer-a"
 teardown
 
 ((fails == 0)) && echo "all palette-sync tests passed"
