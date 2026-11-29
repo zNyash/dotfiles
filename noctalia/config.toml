@@ -1,0 +1,40 @@
+# Noctalia config (tracked in ~/.config/dotfiles/noctalia, symlinked to
+# ~/.config/noctalia). Noctalia merges every *.toml here; changes made in its
+# Settings UI go to the state-dir settings.toml instead.
+# Full defaults: `noctalia config export full`. Check: `noctalia config validate`.
+
+[shell]
+polkit_agent = true # Noctalia handles polkit password prompts
+
+[idle]
+# Omarchy had: lock after 300 s idle. This desktop never suspends.
+behavior_order = ["lock", "screen-off"]
+
+  [idle.behavior.lock]
+  action = "lock"
+  enabled = true
+  timeout = 300.0
+
+  [idle.behavior.screen-off]
+  action = "screen_off"
+  enabled = true
+  timeout = 330.0
+
+  [idle.behavior.lock-and-suspend]
+  enabled = false
+
+[dock]
+enabled = false
+
+[wallpaper]
+enabled = true
+directory = "/home/nyash/Wallpapers"
+
+[theme]
+mode = "dark"
+source = "wallpaper" # colors follow the wallpaper
+
+  [theme.templates]
+  enable_builtin_templates = true
+  builtin_ids = [] # filled in per app by the color tasks
+  enable_community_templates = false
