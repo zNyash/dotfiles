@@ -3,8 +3,9 @@
 #   noctalia-palette-sync [image]     (default: Noctalia's current wallpaper)
 #
 # 1. Generates the palette from the wallpaper and saves it as the custom palette
-#    "wallpaper-layer", with hover = on_surface at 8% alpha (a state layer over
-#    whatever surface is underneath) instead of Noctalia's solid accent hover.
+#    "wallpaper-layer-a"/"-b", with hover = the color an 8% on_surface state layer
+#    gives over surface, as a solid color (Noctalia ignores alpha in hover),
+#    instead of Noctalia's solid accent hover.
 # 2. Renders the app templates (noctalia/templates/apps.toml) from the same
 #    wallpaper with the full generated palette. Noctalia's shell-side template
 #    engine would use the custom palette, whose derived shades are poorer.
@@ -14,8 +15,11 @@ set -euo pipefail
 palette_dir=${NOCTALIA_PALETTE_DIR:-$HOME/.config/noctalia/palettes}
 apps_templates=${NOCTALIA_APPS_TEMPLATES:-$HOME/.config/noctalia/templates/apps.toml}
 scheme=${NOCTALIA_SCHEME:-m3-content} # matches [theme] wallpaper_scheme
-alpha=${NOCTALIA_HOVER_ALPHA:-14}     # hex alpha: 14 = 8%
-name=wallpaper-layer
+layer=${NOCTALIA_HOVER_LAYER:-8}      # hover state layer strength, percent
+# Two names, used alternately: re-selecting an unchanged name may not make
+# Noctalia re-read the file, switching names always does.
+current=$(noctalia msg color-scheme-get 2>/dev/null || true)
+if [[ $current == "custom wallpaper-layer-a" ]]; then name=wallpaper-layer-b; else name=wallpaper-layer-a; fi
 
 # An argument counts only if it is an image file (hooks may pass other values).
 if [[ -n ${1:-} && -f $1 ]]; then image=$1; else image=$(noctalia msg wallpaper-get 2>/dev/null || true); fi
@@ -25,7 +29,14 @@ mkdir -p "$palette_dir"
 tmp=$(mktemp "$palette_dir/.$name.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
 
-noctalia theme "$image" --both --scheme "$scheme" 2>/dev/null | jq --arg a "$alpha" '
+noctalia theme "$image" --both --scheme "$scheme" 2>/dev/null | jq --argjson p "$layer" '
+  def hex2: ("0123456789abcdef" | explode) as $d
+    | ascii_downcase | explode | map(. as $c | $d | index($c)) | .[0] * 16 + .[1];
+  def rgb: ltrimstr("#") | [.[0:2], .[2:4], .[4:6]] | map(hex2);
+  def tohex: [(. / 16 | floor), (. % 16)] | map("0123456789abcdef"[.:.+1]) | add;
+  # base with `over` laid on top at $p percent, as #rrggbb
+  def layer($base; $over): [$base | rgb, ($over | rgb)] | transpose
+    | map(.[0] + (.[1] - .[0]) * $p / 100 + 0.5 | floor | tohex) | "#" + add;
   def variant: {
     mPrimary: .primary, mOnPrimary: .on_primary,
     mSecondary: .secondary, mOnSecondary: .on_secondary,
@@ -34,7 +45,7 @@ noctalia theme "$image" --both --scheme "$scheme" 2>/dev/null | jq --arg a "$alp
     mSurface: .surface, mOnSurface: .on_surface,
     mSurfaceVariant: .surface_variant, mOnSurfaceVariant: .on_surface_variant,
     mOutline: .outline, mShadow: .shadow,
-    mHover: (.on_surface + $a), mOnHover: .on_surface,
+    mHover: layer(.surface; .on_surface), mOnHover: .on_surface,
     terminal: {
       background: .terminal_background, foreground: .terminal_foreground,
       cursor: .terminal_cursor, cursorText: .terminal_cursor_text,
