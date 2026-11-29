@@ -6,6 +6,8 @@ end
 
 o.bind("SUPER + R", "Launcher", msg("panel-toggle launcher"))
 o.bind("SUPER + CTRL + L", "Lock", msg("session lock"))
+-- Same key as Omarchy's clipboard manager (default bindings/clipboard.lua).
+o.bind("SUPER + CTRL + V", "Clipboard manager", msg("panel-toggle clipboard"))
 -- Searchable list of every binding, shown in Noctalia's launcher.
 o.bind("SUPER + SHIFT + SLASH", "Keybindings",
   [[hyprctl binds -j | jq -r '.[] | select(.has_description) | .description' | sort -u | noctalia dmenu]])
