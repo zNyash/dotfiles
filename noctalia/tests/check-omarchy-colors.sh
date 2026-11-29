@@ -11,5 +11,6 @@ t gtk4_link_catppuccin '[[ $(readlink -f ~/.config/gtk-4.0/gtk.css) == *Colloid-
 vs=$(jq -r '.name // empty' "$theme/vscode.json" 2>/dev/null)
 t vscode_uses_omarchy_theme 'grep -qF "\"workbench.colorTheme\": \"$vs\"" ~/.config/Code/User/settings.json'
 t hyprland_colors_module_not_loaded '! [[ $(hyprctl getoption general:col.active_border) == *"$(sed -n "s/^primary=#//p" ~/.local/state/noctalia/colors.env)"* ]]'
+t luciole_back_to_builtin_palette '[[ ! -e ~/.config/luciole/colors.toml ]]'
 t omarchy_shell_running 'pgrep -x quickshell >/dev/null && ! pgrep -x noctalia >/dev/null'
 exit $fails

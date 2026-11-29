@@ -85,3 +85,9 @@ output_path = "~/.vscode/extensions/local.noctalia-theme/themes/noctalia-color-t
 input_path = "~/.config/noctalia/templates/nvim-colors.lua"
 output_path = "~/.local/share/nvim/site/colors/noctalia.lua"
 post_hook = "bash ~/.config/dotfiles/bin/shell-colors.d/50-nvim noctalia"
+
+# Luciole draws itself (no GTK) and live-reloads this file. Removed on the
+# Omarchy profile (shell-colors.d/70-luciole) so Luciole uses its built-in palette.
+[theme.templates.user.luciole]
+input_path = "~/.config/noctalia/templates/luciole-colors.toml"
+output_path = "~/.config/luciole/colors.toml"
