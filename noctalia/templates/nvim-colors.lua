@@ -11,13 +11,13 @@ local c = {
   bg_low = "{{colors.surface_container_low.default.hex}}",
   bg_mid = "{{colors.surface_container.default.hex}}",
   bg_high = "{{colors.surface_container_high.default.hex}}",
+  bg_highest = "{{colors.surface_container_highest.default.hex}}",
   fg = "{{colors.on_surface.default.hex}}",
   fg_dim = "{{colors.on_surface_variant.default.hex}}",
   outline = "{{colors.outline.default.hex}}",
   outline_dim = "{{colors.outline_variant.default.hex}}",
   primary = "{{colors.primary.default.hex}}",
   on_primary = "{{colors.on_primary.default.hex}}",
-  primary_box = "{{colors.primary_container.default.hex}}",
   secondary = "{{colors.secondary.default.hex}}",
   secondary_fixed = "{{colors.secondary_fixed.default.hex}}",
   tertiary = "{{colors.tertiary.default.hex}}",
@@ -35,27 +35,27 @@ local hl = function(group, spec) vim.api.nvim_set_hl(0, group, spec) end
 
 -- Editor
 hl("Normal", { fg = c.fg, bg = c.bg })
-hl("NormalFloat", { fg = c.fg, bg = c.bg_mid })
-hl("FloatBorder", { fg = c.outline, bg = c.bg_mid })
+hl("NormalFloat", { fg = c.fg, bg = c.bg_high })
+hl("FloatBorder", { fg = c.outline, bg = c.bg_high })
 hl("CursorLine", { bg = c.bg_low })
 hl("CursorLineNr", { fg = c.primary, bold = true })
 hl("LineNr", { fg = c.outline })
 hl("SignColumn", { bg = c.bg })
 hl("ColorColumn", { bg = c.bg_low })
-hl("Visual", { bg = c.primary_box })
+hl("Visual", { bg = c.bg_highest })
 hl("Search", { fg = c.on_primary, bg = c.primary })
 hl("IncSearch", { fg = c.on_primary, bg = c.tertiary })
 hl("CurSearch", { link = "IncSearch" })
 hl("MatchParen", { fg = c.primary, bold = true })
-hl("Pmenu", { fg = c.fg, bg = c.bg_mid })
-hl("PmenuSel", { fg = c.on_primary, bg = c.primary })
-hl("PmenuSbar", { bg = c.bg_high })
+hl("Pmenu", { fg = c.fg, bg = c.bg_high })
+hl("PmenuSel", { fg = c.fg, bg = c.bg_highest })
+hl("PmenuSbar", { bg = c.bg_highest })
 hl("PmenuThumb", { bg = c.outline })
-hl("StatusLine", { fg = c.fg, bg = c.bg_dim })
-hl("StatusLineNC", { fg = c.fg_dim, bg = c.bg_dim })
-hl("TabLine", { fg = c.fg_dim, bg = c.bg_low })
+hl("StatusLine", { fg = c.fg, bg = c.bg_mid })
+hl("StatusLineNC", { fg = c.fg_dim, bg = c.bg_mid })
+hl("TabLine", { fg = c.fg_dim, bg = c.bg_mid })
 hl("TabLineSel", { fg = c.fg, bg = c.bg })
-hl("TabLineFill", { bg = c.bg_dim })
+hl("TabLineFill", { bg = c.bg_mid })
 hl("WinSeparator", { fg = c.outline_dim })
 hl("VertSplit", { link = "WinSeparator" })
 hl("Folded", { fg = c.fg_dim, bg = c.bg_low })
