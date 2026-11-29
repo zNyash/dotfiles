@@ -6,4 +6,5 @@ require("hypr.user.lib.utils").load("hypr.user.rules", {
   "cliamp",
   "discord",
   "obs",
+  "luciole",
 })
