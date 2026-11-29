@@ -13,8 +13,9 @@
 // The palette goes into one Catppuccin flavor slot (mocha when it's dark, latte
 // when it's light) and every style is compiled with both its dark and its light
 // flavor set to that slot, so a site looks the same whatever its own theme.
-// Surfaces follow the layer ladder of bin/layer-ladder (same look as GTK); the
-// accent (mauve, every style's default accent) is the palette's primary color.
+// Surfaces are Noctalia's roles as in docs/design-system.md (same colors as
+// GTK and Luciole); the accent (mauve, every style's default accent) is the
+// palette's primary color.
 import less from "npm:less@4.9.1"; // same as Stylus and catppuccin/userstyles
 import postcss from "npm:postcss@8.4.49";
 import meta from "npm:usercss-meta@0.12.0";
@@ -119,7 +120,8 @@ function mix(a: string, b: string, t: number): string {
   return fromOklab(x.map((v, i) => v + (y[i] - v) * t));
 }
 
-// Layer ladder: same steps and chroma rule as bin/layer-ladder (dark). On a light
+// Lightness steps for the Omarchy profile, whose theme only gives a background
+// (OKLCH lightness offsets, chroma proportional to lightness). On a light
 // surface every step goes darker instead (Latte: base > mantle > crust > surface0).
 function ladder(surface: string, dark: boolean): Record<string, string> {
   const steps: [string, number][] = dark

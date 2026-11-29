@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GTK per profile.
-#   noctalia: adw-gtk3-dark theme + the layered CSS from gtk-layers-build,
+#   noctalia: adw-gtk3-dark theme + the CSS Noctalia renders from noctalia/templates/gtk{3,4}.css,
 #             linked as ~/.config/gtk-3.0/gtk.css and ~/.config/gtk-4.0/gtk.css.
 #   omarchy:  Colloid-Dark-Catppuccin (GTK 3 theme, GTK 4 links into it).
 # A regular file at a link path (not made by this script) is moved aside once.

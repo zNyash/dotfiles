@@ -54,7 +54,7 @@ guard="$repo/omarchy-hooks/theme-set.d/zz-noctalia-guard"
 setup
 "$colors" noctalia
 check noctalia_takes_omarchy_wallpaper logged "noctalia msg wallpaper-set $tmp/omarchy-bg.png"
-check noctalia_refreshes_wallpaper_palette logged "noctalia-palette-sync"
+check noctalia_no_palette_sync not_logged "noctalia-palette-sync" # Noctalia palettes only
 check noctalia_applies_templates logged "noctalia msg templates-apply"
 teardown
 
