@@ -1,5 +1,5 @@
 {
-  "Revision": "0.6.7",
+  "Revision": "0.6.8",
   "Profiles": [
     {
       "Tablet": "Wacom CTL-472",
@@ -13,12 +13,12 @@
           "Path": "slimy_scylla.slimy_scylla_position_smoothing_exponential_moving_average",
           "Settings": [
             {
-              "Property": "catch_up",
-              "Value": true
-            },
-            {
               "Property": "pressure_deadzone_percent",
               "Value": 0.0
+            },
+            {
+              "Property": "catch_up",
+              "Value": false
             },
             {
               "Property": "remove_tail_position_reports",
@@ -26,7 +26,7 @@
             },
             {
               "Property": "leak_smoothing_to_hover",
-              "Value": false
+              "Value": true
             },
             {
               "Property": "always_apply_to_hover",
@@ -38,10 +38,30 @@
             },
             {
               "Property": "amount",
-              "Value": 0.07
+              "Value": 0.1
             }
           ],
           "Enable": true
+        },
+        {
+          "Path": "Kuuube_s_Chatter_Exterminator.Kuuube_s_CHATTER_EXTERMINATOR_RAW",
+          "Settings": [
+            {
+              "Property": "Chatter_Extermination_Strength",
+              "Value": 6.0
+            }
+          ],
+          "Enable": false
+        },
+        {
+          "Path": "Kuuube_s_Chatter_Exterminator.Kuuube_s_CHATTER_EXTERMINATOR_SMOOTH",
+          "Settings": [
+            {
+              "Property": "Chatter_Extermination_Strength",
+              "Value": 15.0
+            }
+          ],
+          "Enable": false
         },
         {
           "Path": "TemporalResampler",
@@ -78,237 +98,85 @@
           "Enable": true
         },
         {
-          "Path": "NyashTemporalResampler",
+          "Path": "TrajectoryEigenFilter.OTD.TrajectoryEigenFilterPlugin",
           "Settings": [
             {
-              "Property": "frameShift",
-              "Value": 0.0
-            },
-            {
-              "Property": "followRadius",
-              "Value": 0.0
-            },
-            {
-              "Property": "latency",
-              "Value": 0.0
-            },
-            {
-              "Property": "reverseSmoothing",
-              "Value": 1.0
-            },
-            {
-              "Property": "extraFrames",
-              "Value": true
-            },
-            {
-              "Property": "loggingEnabled",
-              "Value": false
-            },
-            {
-              "Property": "Frequency",
-              "Value": 300.0
-            }
-          ],
-          "Enable": false
-        },
-        {
-          "Path": "TabletDriverFilters.Hawku.Smoothing",
-          "Settings": [
-            {
-              "Property": "Latency",
-              "Value": 8.0
-            },
-            {
-              "Property": "Frequency",
-              "Value": 500.0
-            }
-          ],
-          "Enable": false
-        },
-        {
-          "Path": "OpenTabletDriver.Plugin.NoiseReduction",
-          "Settings": [
-            {
-              "Property": "Samples",
-              "Value": 50
-            },
-            {
-              "Property": "DistanceThreshold",
-              "Value": 0.5
-            }
-          ],
-          "Enable": false
-        },
-        {
-          "Path": "slimy_scylla.slimy_scylla_input_degradation_quantize",
-          "Settings": [
-            {
-              "Property": "x_grid",
-              "Value": 10
-            },
-            {
-              "Property": "y_grid",
-              "Value": 20
-            },
-            {
-              "Property": "scale",
-              "Value": 1.0
-            },
-            {
-              "Property": "pressure_deadzone_percent",
-              "Value": 0.0
-            },
-            {
-              "Property": "apply_to_hover",
-              "Value": false
-            }
-          ],
-          "Enable": false
-        },
-        {
-          "Path": "slimy_scylla.slimy_scylla_pressure_processing_moving_average",
-          "Settings": [
-            {
-              "Property": "amount",
-              "Value": 10
-            },
-            {
-              "Property": "pressure_deadzone_percent",
-              "Value": 0.0
-            },
-            {
-              "Property": "remove_tail_pressure_reports",
-              "Value": 1
-            }
-          ],
-          "Enable": false
-        },
-        {
-          "Path": "slimy_scylla.slimy_scylla_pressure_curve",
-          "Settings": [
-            {
-              "Property": "gain",
-              "Value": 1.0
-            },
-            {
-              "Property": "softness",
-              "Value": 0.0
-            },
-            {
-              "Property": "minimum_value_percent",
-              "Value": 0.0
-            },
-            {
-              "Property": "maximum_value_percent",
+              "Property": "WindowMilliseconds",
               "Value": 100.0
             },
             {
-              "Property": "invert",
-              "Value": false
+              "Property": "LambdaCutoff",
+              "Value": 1.5
             },
             {
-              "Property": "pressure_deadzone_percent",
-              "Value": 0.0
-            }
-          ],
-          "Enable": false
-        },
-        {
-          "Path": "slimy_scylla.slimy_scylla_position_smoothing_pulled_string",
-          "Settings": [
-            {
-              "Property": "string_length",
-              "Value": 35
+              "Property": "Depth",
+              "Value": 8
             },
             {
-              "Property": "pressure_deadzone_percent",
-              "Value": 0.0
+              "Property": "OutlierThreshold",
+              "Value": 6.0
             },
             {
-              "Property": "remove_tail_position_reports",
-              "Value": 1
+              "Property": "LatencyMs",
+              "Value": 5.0
             },
             {
-              "Property": "leak_smoothing_to_hover",
-              "Value": false
+              "Property": "StalenessTimeoutMs",
+              "Value": 25.0
             },
             {
-              "Property": "always_apply_to_hover",
-              "Value": false
-            },
-            {
-              "Property": "never_intercept_pressure_on_off",
-              "Value": true
-            }
-          ],
-          "Enable": false
-        },
-        {
-          "Path": "slimy_scylla.slimy_scylla_position_smoothing_moving_average",
-          "Settings": [
-            {
-              "Property": "amount",
-              "Value": 4
-            },
-            {
-              "Property": "catch_up",
+              "Property": "UseAdaptiveLambda",
               "Value": true
             },
             {
-              "Property": "pressure_deadzone_percent",
-              "Value": 0.0
+              "Property": "AdaptiveLambdaAt0Ms",
+              "Value": 1.5
             },
             {
-              "Property": "remove_tail_position_reports",
-              "Value": 1
+              "Property": "AdaptiveLambdaAt2Ms",
+              "Value": 1.2
             },
             {
-              "Property": "leak_smoothing_to_hover",
-              "Value": false
+              "Property": "AdaptiveLambdaAt5Ms",
+              "Value": 1.05
             },
             {
-              "Property": "always_apply_to_hover",
-              "Value": true
+              "Property": "AdaptiveLambdaAt10Ms",
+              "Value": 1.04
             },
             {
-              "Property": "never_intercept_pressure_on_off",
+              "Property": "AdaptiveLambdaAt20Ms",
+              "Value": 1.03
+            },
+            {
+              "Property": "EnableCsvLogging",
               "Value": false
             }
           ],
           "Enable": false
         },
         {
-          "Path": "slimy_scylla.slimy_scylla_input_degradation_pressure_random",
+          "Path": "slimy_scylla.slimy_scylla_input_degradation_jitter",
           "Settings": [
             {
-              "Property": "amount_percent",
+              "Property": "pressure_noise_amount",
+              "Value": 0.045
+            },
+            {
+              "Property": "pressure_noise_period",
               "Value": 10.0
             },
             {
-              "Property": "completely_random_pressure",
-              "Value": false
+              "Property": "position_noise_amount",
+              "Value": 7.0
+            },
+            {
+              "Property": "position_noise_period",
+              "Value": 15.0
             },
             {
               "Property": "pressure_deadzone_percent",
               "Value": 0.0
-            }
-          ],
-          "Enable": false
-        },
-        {
-          "Path": "slimy_scylla.slimy_scylla_pressure_processing_exponential_moving_average",
-          "Settings": [
-            {
-              "Property": "amount",
-              "Value": 0.1
-            },
-            {
-              "Property": "pressure_deadzone_percent",
-              "Value": 0.0
-            },
-            {
-              "Property": "remove_tail_pressure_reports",
-              "Value": 1
             }
           ],
           "Enable": false
@@ -335,52 +203,6 @@
             {
               "Property": "remove_tail_pressure_reports",
               "Value": 1
-            }
-          ],
-          "Enable": false
-        },
-        {
-          "Path": "slimy_scylla.slimy_scylla_input_degradation_jitter",
-          "Settings": [
-            {
-              "Property": "pressure_noise_amount",
-              "Value": 0.05
-            },
-            {
-              "Property": "pressure_noise_period",
-              "Value": 10.0
-            },
-            {
-              "Property": "position_noise_amount",
-              "Value": 7.0
-            },
-            {
-              "Property": "position_noise_period",
-              "Value": 15.0
-            },
-            {
-              "Property": "pressure_deadzone_percent",
-              "Value": 0.0
-            }
-          ],
-          "Enable": false
-        },
-        {
-          "Path": "slimy_scylla.slimy_scylla_tilt_smoothing_exponential_moving_average",
-          "Settings": [
-            {
-              "Property": "amount",
-              "Value": 0.1
-            }
-          ],
-          "Enable": false
-        },
-        {
-          "Path": "slimy_scylla.slimy_scylla_tilt_smoothing_moving_average",
-          "Settings": [
-            {
-              "Property": "amount",
-              "Value": 10
             }
           ],
           "Enable": false
@@ -420,81 +242,207 @@
           "Enable": false
         },
         {
-          "Path": "VoiDPlugins.Filter.Reconstructor",
+          "Path": "slimy_scylla.slimy_scylla_tilt_smoothing_moving_average",
           "Settings": [
             {
-              "Property": "EMAWeight",
-              "Value": 0.5
+              "Property": "amount",
+              "Value": 10
             }
           ],
           "Enable": false
         },
         {
-          "Path": "RadialFollow.RadialFollowSmoothingTabletSpace",
+          "Path": "slimy_scylla.slimy_scylla_input_degradation_quantize",
           "Settings": [
             {
-              "Property": "OuterRadius",
-              "Value": 3.0
+              "Property": "x_grid",
+              "Value": 10
             },
             {
-              "Property": "InnerRadius",
-              "Value": 0.0
+              "Property": "y_grid",
+              "Value": 20
             },
             {
-              "Property": "SmoothingCoefficient",
-              "Value": 0.75
-            },
-            {
-              "Property": "SoftKneeScale",
+              "Property": "scale",
               "Value": 1.0
-            },
-            {
-              "Property": "SmoothingLeakCoefficient",
-              "Value": 0.25
-            }
-          ],
-          "Enable": false
-        },
-        {
-          "Path": "RadialFollow.RadialFollowSmoothingScreenSpace",
-          "Settings": [
-            {
-              "Property": "OuterRadius",
-              "Value": 5.0
-            },
-            {
-              "Property": "InnerRadius",
-              "Value": 0.0
-            },
-            {
-              "Property": "SmoothingCoefficient",
-              "Value": 0.95
-            },
-            {
-              "Property": "SoftKneeScale",
-              "Value": 1.0
-            },
-            {
-              "Property": "SmoothingLeakCoefficient",
-              "Value": 0.0
-            }
-          ],
-          "Enable": false
-        },
-        {
-          "Path": "slimy_scylla.slimy_scylla_pressure_processing_fixed_value",
-          "Settings": [
-            {
-              "Property": "value_percent",
-              "Value": 22.0
             },
             {
               "Property": "pressure_deadzone_percent",
               "Value": 0.0
             },
             {
-              "Property": "remove_tail_pressure_reports",
-              "Value": 1
+              "Property": "apply_to_hover",
+              "Value": false
+            }
+          ],
+          "Enable": false
+        },
+        {
+          "Path": "slimy_scylla.slimy_scylla_input_degradation_pressure_random",
+          "Settings": [
+            {
+              "Property": "amount_percent",
+              "Value": 10.0
+            },
+            {
+              "Property": "completely_random_pressure",
+              "Value": false
+            },
+            {
+              "Property": "pressure_deadzone_percent",
+              "Value": 0.0
+            }
+          ],
+          "Enable": false
+        },
+        {
+          "Path": "Saturn.AreaRoundingDFC",
+          "Settings": [
+            {
+              "Property": "threshold",
+              "Value": 720.0
+            },
+            {
+              "Property": "dPower",
+              "Value": 1.0
+            },
+            {
+              "Property": "xDiv",
+              "Value": 1.0
+            },
+            {
+              "Property": "yDiv",
+              "Value": 1.0
+            },
+            {
+              "Property": "xMul",
+              "Value": 1.0
+            },
+            {
+              "Property": "yMul",
+              "Value": 1.0
+            }
+          ],
+          "Enable": false
+        },
+        {
+          "Path": "Saturn.HRRNC",
+          "Settings": [
+            {
+              "Property": "noiseAmount",
+              "Value": 7.0
+            },
+            {
+              "Property": "vMult",
+              "Value": 1.0
+            },
+            {
+              "Property": "probMult",
+              "Value": 0.65
+            },
+            {
+              "Property": "timeScale",
+              "Value": 1.0
+            },
+            {
+              "Property": "posSlack",
+              "Value": 1.5
+            },
+            {
+              "Property": "cStrength",
+              "Value": 0.5
+            },
+            {
+              "Property": "cChain",
+              "Value": false
+            }
+          ],
+          "Enable": false
+        },
+        {
+          "Path": "Saturn.Multifilter",
+          "Settings": [
+            {
+              "Property": "reverseSmoothing",
+              "Value": 1.0
+            },
+            {
+              "Property": "stockWeight",
+              "Value": 1.0
+            },
+            {
+              "Property": "rInner",
+              "Value": 25.0
+            },
+            {
+              "Property": "smoothDist",
+              "Value": 50.0
+            },
+            {
+              "Property": "sepMult",
+              "Value": 1.0
+            },
+            {
+              "Property": "aResponse",
+              "Value": 0.0
+            },
+            {
+              "Property": "areaScale",
+              "Value": 0.5
+            },
+            {
+              "Property": "xMod",
+              "Value": 1.0
+            },
+            {
+              "Property": "ExGate",
+              "Value": false
+            },
+            {
+              "Property": "interp",
+              "Value": false
+            },
+            {
+              "Property": "wireMode",
+              "Value": "Wire - Interp"
+            },
+            {
+              "Property": "frameShift",
+              "Value": 0.0
+            },
+            {
+              "Property": "Frequency",
+              "Value": 1000.0
+            }
+          ],
+          "Enable": false
+        },
+        {
+          "Path": "slimy_scylla.slimy_scylla_pressure_curve",
+          "Settings": [
+            {
+              "Property": "gain",
+              "Value": 1.0
+            },
+            {
+              "Property": "softness",
+              "Value": 0.0
+            },
+            {
+              "Property": "minimum_value_percent",
+              "Value": 0.0
+            },
+            {
+              "Property": "maximum_value_percent",
+              "Value": 100.0
+            },
+            {
+              "Property": "invert",
+              "Value": false
+            },
+            {
+              "Property": "pressure_deadzone_percent",
+              "Value": 0.0
             }
           ],
           "Enable": false
@@ -504,11 +452,11 @@
           "Settings": [
             {
               "Property": "Latency",
-              "Value": 5.0
+              "Value": 8.0
             },
             {
               "Property": "AntichatterStrength",
-              "Value": 2.0
+              "Value": 3.0
             },
             {
               "Property": "AntichatterMultiplier",
@@ -568,11 +516,111 @@
           "Enable": false
         },
         {
-          "Path": "slimy_scylla.slimy_scylla_pressure_processing_sample_and_hold",
+          "Path": "slimy_scylla.slimy_scylla_position_smoothing_pulled_string",
           "Settings": [
             {
-              "Property": "sample_number",
-              "Value": 15
+              "Property": "string_length",
+              "Value": 35
+            },
+            {
+              "Property": "pressure_deadzone_percent",
+              "Value": 0.0
+            },
+            {
+              "Property": "remove_tail_position_reports",
+              "Value": 1
+            },
+            {
+              "Property": "leak_smoothing_to_hover",
+              "Value": false
+            },
+            {
+              "Property": "always_apply_to_hover",
+              "Value": false
+            },
+            {
+              "Property": "never_intercept_pressure_on_off",
+              "Value": true
+            }
+          ],
+          "Enable": false
+        },
+        {
+          "Path": "RadialFollow.RadialFollowSmoothingTabletSpace",
+          "Settings": [
+            {
+              "Property": "OuterRadius",
+              "Value": 0.7039
+            },
+            {
+              "Property": "InnerRadius",
+              "Value": 0.302
+            },
+            {
+              "Property": "SmoothingCoefficient",
+              "Value": 0.302
+            },
+            {
+              "Property": "SoftKneeScale",
+              "Value": 0.603
+            },
+            {
+              "Property": "SmoothingLeakCoefficient",
+              "Value": 0.201
+            }
+          ],
+          "Enable": false
+        },
+        {
+          "Path": "slimy_scylla.slimy_scylla_position_smoothing_moving_average",
+          "Settings": [
+            {
+              "Property": "pressure_deadzone_percent",
+              "Value": 0.0
+            },
+            {
+              "Property": "amount",
+              "Value": 10
+            },
+            {
+              "Property": "catch_up",
+              "Value": true
+            },
+            {
+              "Property": "remove_tail_position_reports",
+              "Value": 1
+            },
+            {
+              "Property": "leak_smoothing_to_hover",
+              "Value": false
+            },
+            {
+              "Property": "always_apply_to_hover",
+              "Value": false
+            },
+            {
+              "Property": "never_intercept_pressure_on_off",
+              "Value": false
+            }
+          ],
+          "Enable": false
+        },
+        {
+          "Path": "slimy_scylla.slimy_scylla_tilt_smoothing_exponential_moving_average",
+          "Settings": [
+            {
+              "Property": "amount",
+              "Value": 0.1
+            }
+          ],
+          "Enable": false
+        },
+        {
+          "Path": "slimy_scylla.slimy_scylla_pressure_processing_exponential_moving_average",
+          "Settings": [
+            {
+              "Property": "amount",
+              "Value": 0.1
             },
             {
               "Property": "pressure_deadzone_percent",
@@ -581,6 +629,50 @@
             {
               "Property": "remove_tail_pressure_reports",
               "Value": 1
+            }
+          ],
+          "Enable": false
+        },
+        {
+          "Path": "slimy_scylla.slimy_scylla_pressure_processing_moving_average",
+          "Settings": [
+            {
+              "Property": "amount",
+              "Value": 10
+            },
+            {
+              "Property": "pressure_deadzone_percent",
+              "Value": 0.0
+            },
+            {
+              "Property": "remove_tail_pressure_reports",
+              "Value": 1
+            }
+          ],
+          "Enable": false
+        },
+        {
+          "Path": "RadialFollow.RadialFollowSmoothingScreenSpace",
+          "Settings": [
+            {
+              "Property": "OuterRadius",
+              "Value": 5.0
+            },
+            {
+              "Property": "InnerRadius",
+              "Value": 0.0
+            },
+            {
+              "Property": "SmoothingCoefficient",
+              "Value": 0.95
+            },
+            {
+              "Property": "SoftKneeScale",
+              "Value": 1.0
+            },
+            {
+              "Property": "SmoothingLeakCoefficient",
+              "Value": 0.0
             }
           ],
           "Enable": false
@@ -597,8 +689,8 @@
         "Tablet": {
           "Width": 85.0,
           "Height": 58.0,
-          "X": 106.0,
-          "Y": 62.0,
+          "X": 109.0,
+          "Y": 58.0,
           "Rotation": 180.0
         },
         "EnableClipping": true,
@@ -661,9 +753,10 @@
         "MouseScrollUp": null,
         "MouseScrollDown": null,
         "WheelBindings": [],
-        "DisablePressure": false,
-        "DisableTilt": false,
-        "EnableDragBindings": false
+        "DisablePressure": true,
+        "DisableTilt": true,
+        "DisableRotation": false,
+        "EnableDragBindings": true
       }
     },
     {
@@ -1262,6 +1355,7 @@
         "WheelBindings": [],
         "DisablePressure": false,
         "DisableTilt": false,
+        "DisableRotation": false,
         "EnableDragBindings": false
       }
     }
