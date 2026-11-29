@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Switch the desktop shell between the Omarchy shell and Noctalia.
+#   shell-switch            toggle
+#   shell-switch omarchy    switch to (or restart) the Omarchy shell
+#   shell-switch noctalia   switch to (or restart) Noctalia
+# Writes the profile, reloads Hyprland so the matching bindings load, stops
+# the running shell, starts the new one through omarchy-launch-shell, and
+# re-applies the profile's colors. A broken Hyprland config aborts the switch
+# before anything is stopped.
+set -u
+
+profile_file=${SHELL_SWITCH_PROFILE_FILE:-$HOME/.config/hypr/user/shell}
+omarchy_shell_dir=/usr/share/omarchy/shell
+
+current=$(tr -d '[:space:]' <"$profile_file" 2>/dev/null)
+[[ $current == noctalia ]] || current=omarchy
+
+target=${1:-}
+if [[ -z $target ]]; then
+  [[ $current == omarchy ]] && target=noctalia || target=omarchy
+fi
+case $target in
+  omarchy | noctalia) ;;
+  *) echo "usage: shell-switch [omarchy|noctalia]" >&2; exit 2 ;;
+esac
+
+echo "$target" >"$profile_file"
+hyprctl reload >/dev/null
+sleep 0.5
+errors=$(hyprctl configerrors 2>/dev/null)
+if [[ -n ${errors//[[:space:]]/} ]]; then
+  echo "$current" >"$profile_file"
+  hyprctl reload >/dev/null
+  echo "Hyprland config has errors; staying on $current:" >&2
+  echo "$errors" >&2
+  notify-send -u critical "Shell" "Switch to $target aborted: Hyprland config errors" 2>/dev/null
+  exit 1
+fi
+
+stop_omarchy() {
+  local tries=0
+  while quickshell kill -p "$omarchy_shell_dir" --any-display >/dev/null 2>&1 && ((tries++ < 20)); do :; done
+}
+stop_noctalia() {
+  pkill -x noctalia
+  for _ in $(seq 50); do pgrep -x noctalia >/dev/null || return 0; sleep 0.1; done
+}
+
+stop_omarchy
+stop_noctalia
+
+hyprctl dispatch 'hl.dsp.exec_cmd("omarchy-launch-shell")' >/dev/null
+shell-switch-colors "$target"
+notify-send "Shell" "Switched to $target" 2>/dev/null
+echo "Switched to $target"

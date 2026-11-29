@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Shadows /usr/bin/omarchy-launch-shell (~/.local/bin comes first on PATH), so
+# Omarchy's autostart and omarchy-restart-shell start whichever shell the
+# profile names. Profile: ~/.config/hypr/user/shell ("omarchy" | "noctalia");
+# anything else means omarchy. Switch with `shell-switch`.
+set -u
+
+profile_file=${SHELL_SWITCH_PROFILE_FILE:-$HOME/.config/hypr/user/shell}
+real_launcher=${SHELL_SWITCH_REAL_LAUNCHER:-/usr/bin/omarchy-launch-shell}
+
+profile=$(tr -d '[:space:]' <"$profile_file" 2>/dev/null)
+
+if [[ $profile == noctalia ]]; then
+  # Idempotent: Omarchy may call this again (updates, restarts).
+  pgrep -x noctalia >/dev/null && exit 0
+  exec systemd-cat -t noctalia -- noctalia
+fi
+
+exec "$real_launcher" "$@"
