@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Luciole: colors.toml (Noctalia template) is its palette; color_scheme "auto"
+# follows it. On Omarchy, remove it: Luciole falls back to its built-in palette.
+dir="$HOME/.config/luciole"
+[[ -f $dir/settings.toml ]] && sed -i 's/^color_scheme = .*/color_scheme = "auto"/' "$dir/settings.toml"
+[[ $1 == noctalia ]] || rm -f "$dir/colors.toml"
+exit 0
