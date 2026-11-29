@@ -4,6 +4,7 @@
 o.bind("SUPER + R", "Launcher", { menu = "root" })
 o.bind("SUPER + CTRL + L", "Lock", "omarchy-system-lock")
 o.bind("SUPER + SHIFT + SLASH", "Keybindings", "omarchy-menu-keybindings")
+o.bind("SUPER + CTRL + V", "Clipboard manager", { panel = "omarchy.clipboard" })
 
 -- Alt-Tab switcher (vbrosseau.alttab Omarchy shell plugin):
 -- SUPER/ALT + TAB, with SHIFT for reverse.

@@ -73,6 +73,7 @@ SUPER|mouse_up|Previous workspace
 SUPER SHIFT|S|Screenshot
 SUPER CTRL|C|Color picker
 SUPER CTRL|O|OCR
+SUPER CTRL|V|Clipboard manager
 
 # Display
 SUPER SHIFT|F9|60 Hz
