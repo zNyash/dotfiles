@@ -1,4 +1,6 @@
 -- Window actions, focus/move/swap, and resizing.
+local utils = require("hypr.user.lib.utils")
+local M = {}
 o.bind("SUPER + W", "Close window", hl.dsp.window.close())
 o.bind("CTRL + ALT + DELETE", "Close all windows", "omarchy-hyprland-window-close-all")
 
@@ -42,3 +44,23 @@ end
 -- Mouse
 o.bind("SUPER + mouse:272", "Move window", hl.dsp.window.drag(), { mouse = true })
 o.bind("SUPER + mouse:273", "Resize window", hl.dsp.window.resize(), { mouse = true })
+
+-- Alt+Tab: focus the next (Shift: previous) window on this workspace, raised
+-- so a floating one isn't left behind another. The shell's switcher overlay is
+-- on SUPER+TAB (shells/<profile>/bindings.lua). Exported because a shell
+-- plugin may take ALT+TAB over; that profile calls this again after it.
+function M.bind_alt_tab()
+  local function cycle(next)
+    return function()
+      hl.dispatch(hl.dsp.window.cycle_next({ next = next }))
+      hl.dispatch(hl.dsp.window.bring_to_top())
+    end
+  end
+  hl.unbind("ALT + TAB")
+  hl.unbind("ALT + SHIFT + TAB")
+  o.bind("ALT + TAB", "Next window", utils.runnable("next_window", cycle(true)))
+  o.bind("ALT + SHIFT + TAB", "Previous window", utils.runnable("previous_window", cycle(false)))
+end
+M.bind_alt_tab()
+
+return M

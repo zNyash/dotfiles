@@ -2,9 +2,8 @@
 SUPER|R|Launcher
 SUPER|TAB|Window switcher
 SUPER SHIFT|TAB|Window switcher (reverse)
-ALT|TAB|Window switcher
-SHIFT ALT|TAB|Window switcher (reverse)
 SUPER CTRL|L|Lock
+SUPER|ESCAPE|Session menu
 SUPER SHIFT|SLASH|Keybindings
 -|XF86AudioRaiseVolume|Volume up
 -|XF86AudioLowerVolume|Volume down

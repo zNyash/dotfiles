@@ -19,6 +19,8 @@ SHIFT CTRL|ESCAPE|btop
 # Windows
 SUPER|W|Close window
 CTRL ALT|DELETE|Close all windows
+ALT|TAB|Next window
+SHIFT ALT|TAB|Previous window
 SUPER|T|Float/tile
 SUPER SHIFT|T|Toggle split
 SUPER|O|Pop out

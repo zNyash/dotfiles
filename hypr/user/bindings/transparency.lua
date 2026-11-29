@@ -1,6 +1,7 @@
 -- Transparency toggles (rules live in rules/opacity.lua, state in
 -- lib/transparency.lua). Works the same under every shell profile.
 local t = require("hypr.user.lib.transparency")
+local utils = require("hypr.user.lib.utils")
 local M = {}
 
 -- Flip the focused window against the current mode.
@@ -15,7 +16,7 @@ function M.toggle_all()
   hl.exec_cmd("hyprctl reload")
 end
 
-o.bind("SUPER + BACKSPACE", "Transparency (window)", M.toggle_window)
-o.bind("SUPER + SHIFT + BACKSPACE", "Transparency (all windows)", M.toggle_all)
+o.bind("SUPER + BACKSPACE", "Transparency (window)", utils.runnable("transparency_window", M.toggle_window))
+o.bind("SUPER + SHIFT + BACKSPACE", "Transparency (all windows)", utils.runnable("transparency_all", M.toggle_all))
 
 return M

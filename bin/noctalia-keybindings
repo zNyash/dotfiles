@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Searchable list of every keybinding in Noctalia's launcher; picking a row runs
+# that binding.
+#
+# Omarchy's omarchy-menu-keybindings already lists the binds and knows the
+# command behind each Lua bind (Hyprland reports those only as "__lua"), so it
+# does the work. This runs it with a stand-in omarchy-menu-select first on PATH:
+# the same file, called by that name, shows the rows in `noctalia dmenu`.
+set -uo pipefail
+
+if [[ $(basename "$0") == omarchy-menu-select ]]; then
+  prompt=${1:-Keybindings}
+  rows=$(cat)
+  picked=$(printf '%s\n' "$rows" | noctalia dmenu -p "$prompt")
+  [[ -n $picked ]] || exit 1
+  # Omarchy runs the row equal to what this prints. The launcher may hand the
+  # row back trimmed or with its column padding collapsed, so match on the row
+  # with its spacing squeezed and print the row exactly as Omarchy wrote it.
+  squeeze() { tr -s '[:space:]' ' ' <<<"$1" | sed 's/^ //; s/ $//'; }
+  want=$(squeeze "$picked")
+  while IFS= read -r row; do
+    [[ $(squeeze "$row") == "$want" ]] && { printf '%s\n' "$row"; exit 0; }
+  done <<<"$rows"
+  exit 1
+fi
+
+shim=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/noctalia-keybindings.XXXXXX") || exit 1
+trap 'rm -rf "$shim"' EXIT
+ln -s "$(readlink -f "$0")" "$shim/omarchy-menu-select"
+PATH="$shim:$PATH" omarchy-menu-keybindings

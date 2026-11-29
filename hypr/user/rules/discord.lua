@@ -53,7 +53,7 @@ local function discord_process_running()
 end
 
 hl.unbind("SUPER + D")
-o.bind("SUPER + D", "Discord (bypass) / toggle Discord workspace", function()
+o.bind("SUPER + D", "Discord (bypass) / toggle Discord workspace", require("hypr.user.lib.utils").runnable("discord", function()
   if not discord_window_open() then
     if discord_process_running() then
       hl.exec_cmd("discord")
@@ -62,4 +62,4 @@ o.bind("SUPER + D", "Discord (bypass) / toggle Discord workspace", function()
     end
   end
   hl.dispatch(hl.dsp.workspace.toggle_special("discord"))
-end)
+end))

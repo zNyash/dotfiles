@@ -10,12 +10,14 @@ o.bind("SUPER + CTRL + W", "Wallpaper switcher", msg("panel-toggle wallpaper"))
 o.bind("SUPER + CTRL + L", "Lock", msg("session lock"))
 -- Same key as Omarchy's clipboard manager (default bindings/clipboard.lua).
 o.bind("SUPER + CTRL + V", "Clipboard manager", msg("panel-toggle clipboard"))
--- Searchable list of every binding, shown in Noctalia's launcher.
-o.bind("SUPER + SHIFT + SLASH", "Keybindings",
-  [[hyprctl binds -j | jq -r '.[] | select(.has_description) | .description' | sort -u | noctalia dmenu]])
+o.bind("SUPER + ESCAPE", "Session menu", msg("panel-toggle session"))
+-- Searchable list of every binding in Noctalia's launcher; picking one runs it
+-- (bin/noctalia-keybindings).
+o.bind("SUPER + SHIFT + SLASH", "Keybindings", "noctalia-keybindings")
 
--- Window switcher (Alt-Tab style: opens while held; Shift+Tab steps back inside it).
-for _, key in ipairs({ "SUPER + TAB", "SUPER + SHIFT + TAB", "ALT + TAB", "ALT + SHIFT + TAB" }) do
+-- Window switcher (Windows Alt-Tab style: opens while held; Shift+Tab steps
+-- back inside it). Plain ALT+TAB cycles this workspace (bindings/windows.lua).
+for _, key in ipairs({ "SUPER + TAB", "SUPER + SHIFT + TAB" }) do
   o.bind(key, key:find("SHIFT") and "Window switcher (reverse)" or "Window switcher", msg("window-switcher hold"))
 end
 
