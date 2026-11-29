@@ -5,9 +5,8 @@
 # shell-colors.d/60-gtk links them as ~/.config/gtk-{3,4}.0/gtk.css on the
 # Noctalia profile.
 #
-# Backgrounds are the layer ladder (bin/layer-ladder) on the hue of the
-# palette's primary; accent = primary, text = on_surface, muted =
-# on_surface_variant. Mapping (BR Skins Hub elevation, no borders):
+# Backgrounds are the layer ladder (bin/layer-ladder) anchored on the palette's
+# surface; accent = primary, text = on_surface, muted = on_surface_variant. Mapping (BR Skins Hub elevation, no borders):
 #   crust   headerbar, sidebar          surface window
 #   layer1  views, cards, frames, rows  layer2  entries, buttons, popovers, hover of layer1
 #   layer3  selected, hover of layer2   layer4  hover of layer3, scrollbar slider
@@ -24,10 +23,10 @@ declare -A c
 while IFS='=' read -r key value; do
   [[ $key =~ ^[a-z_]+$ && $value =~ ^#[0-9a-fA-F]{6}$ ]] && c[$key]=${value,,}
 done <"$env"
-for k in primary on_primary on_surface on_surface_variant error yellow green; do
+for k in primary on_primary surface on_surface on_surface_variant error yellow green; do
   [[ -n ${c[$k]:-} ]] || { echo "gtk-layers-build: no $k in $env" >&2; exit 1; }
 done
-while IFS='=' read -r key value; do c[$key]=$value; done < <("$d/layer-ladder" "${c[primary]}")
+while IFS='=' read -r key value; do c[$key]=$value; done < <("$d/layer-ladder" "${c[surface]}")
 
 ACCENT=${c[primary]} ON_ACCENT=${c[on_primary]}
 TEXT=${c[on_surface]} MUTED=${c[on_surface_variant]}
@@ -192,6 +191,19 @@ notebook > header.top > tabs > tab:checked { box-shadow: inset 0 -2px $ACCENT; }
 notebook > header.bottom > tabs > tab:checked { box-shadow: inset 0 2px $ACCENT; }
 notebook > header.left > tabs > tab:checked { box-shadow: inset -2px 0 $ACCENT; }
 notebook > header.right > tabs > tab:checked { box-shadow: inset 2px 0 $ACCENT; }
+
+/* Tab strip: no header line (the 2px accent line is the only mark), hover
+   is a neutral step up like any other button. */
+notebook > header { border-color: transparent; box-shadow: none; }
+notebook > header.top > tabs, notebook > header.bottom > tabs,
+notebook > header.left > tabs, notebook > header.right > tabs { margin: 0; }
+notebook > header > tabs > tab:hover { background-color: $L2; box-shadow: none; }
+
+/* Splitters: no bar; the panes' layers separate them. */
+paned > separator, paned > separator.wide {
+  background-color: transparent; background-image: none; border: none;
+  box-shadow: none; min-width: 1px; min-height: 1px;
+}
 tabbar tab:hover { background-color: $L1; }
 tabbar tab:selected { background-color: $L2; box-shadow: inset 0 -2px $ACCENT; }
 EOF
@@ -303,6 +315,19 @@ notebook > header.top > tabs > tab:checked { box-shadow: inset 0 -2px $ACCENT; }
 notebook > header.bottom > tabs > tab:checked { box-shadow: inset 0 2px $ACCENT; }
 notebook > header.left > tabs > tab:checked { box-shadow: inset -2px 0 $ACCENT; }
 notebook > header.right > tabs > tab:checked { box-shadow: inset 2px 0 $ACCENT; }
+
+/* Tab strip: no header line (the 2px accent line is the only mark), hover
+   is a neutral step up like any other button. */
+notebook > header { border-color: transparent; box-shadow: none; }
+notebook > header.top > tabs, notebook > header.bottom > tabs,
+notebook > header.left > tabs, notebook > header.right > tabs { margin: 0; }
+notebook > header > tabs > tab:hover { background-color: $L2; box-shadow: none; }
+
+/* Splitters: no bar; the panes' layers separate them. */
+paned > separator, paned > separator.wide {
+  background-color: transparent; background-image: none; border: none;
+  box-shadow: none; min-width: 1px; min-height: 1px;
+}
 EOF
 }
 
