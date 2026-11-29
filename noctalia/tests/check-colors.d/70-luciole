@@ -3,9 +3,11 @@
 env="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/colors.env"
 file="$HOME/.config/luciole/colors.toml"
 primary=$(sed -n 's/^primary=//p' "$env")
+highest=$(sed -n 's/^surface_container_highest=//p' "$env")
 fails=0
 t() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fails=1; fi; }
 t luciole_colors_generated 'grep -qx "\[colors\]" "$file" 2>/dev/null'
 t luciole_uses_active_primary 'grep -qi "^primary = \"$primary\"" "$file" 2>/dev/null'
+t luciole_selection_is_neutral 'grep -qi "^primary_container = \"$highest\"" "$file" 2>/dev/null'
 t luciole_follows_palette 'grep -q "^color_scheme = \"auto\"" "$HOME/.config/luciole/settings.toml"'
 exit $fails
