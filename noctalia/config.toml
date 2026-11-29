@@ -33,7 +33,7 @@ directory = "/home/nyash/Wallpapers"
 [theme]
 mode = "dark"
 # The palette picked in Noctalia's settings wins (state settings.toml). The
-# custom "wallpaper-layer-a"/"-b" palette (wallpaper colors, 8% layer hover) is
+# custom "wallpaper-layer-a"/"-b" palette (wallpaper colors, layer-ladder surfaces) is
 # kept up to date by bin/noctalia-palette-sync while it is the active one.
 source = "custom"
 custom_palette = "wallpaper-layer-a"

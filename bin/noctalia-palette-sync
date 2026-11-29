@@ -3,18 +3,22 @@
 #   noctalia-palette-sync [image]     (default: Noctalia's current wallpaper)
 #
 # 1. Generates the palette from the wallpaper and saves it as the custom palette
-#    "wallpaper-layer-a"/"-b", with hover = the color an 8% on_surface state layer
-#    gives over surface, as a solid color (Noctalia ignores alpha in hover),
-#    instead of Noctalia's solid accent hover.
+#    "wallpaper-layer-a"/"-b". Dark variant: surfaces come from the layer ladder
+#    (bin/layer-ladder, the same one the GTK look uses) on the wallpaper
+#    primary's hue: surface = ladder surface, surfaceVariant = layer2,
+#    hover = layer3 (hover of layer2), terminal background = surface.
+#    Light variant: hover = the color an 8% on_surface state layer gives over
+#    surface, as a solid color (Noctalia ignores alpha in hover).
 # Does nothing unless "wallpaper-layer-a"/"-b" is the active palette (select it
 # once in Noctalia's settings to opt in); any other palette choice is kept.
 # App templates follow the active palette through Noctalia (config.toml).
 # Runs on Noctalia's wallpaper_changed hook and from shell-switch-colors.
 set -euo pipefail
+d=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
 
 palette_dir=${NOCTALIA_PALETTE_DIR:-$HOME/.config/noctalia/palettes}
 scheme=${NOCTALIA_SCHEME:-m3-content} # matches [theme] wallpaper_scheme
-layer=${NOCTALIA_HOVER_LAYER:-8}      # hover state layer strength, percent
+layer=${NOCTALIA_HOVER_LAYER:-8}      # light hover state layer strength, percent
 # Two names, used alternately: re-selecting an unchanged name may not make
 # Noctalia re-read the file, switching names always does.
 current=$(noctalia msg color-scheme-get 2>/dev/null || true)
@@ -31,7 +35,9 @@ mkdir -p "$palette_dir"
 tmp=$(mktemp "$palette_dir/.$name.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
 
-noctalia theme "$image" --both --scheme "$scheme" 2>/dev/null | jq --argjson p "$layer" '
+generated=$(noctalia theme "$image" --both --scheme "$scheme" 2>/dev/null)
+ladder=$("$d/layer-ladder" --json "$(jq -r .dark.primary <<<"$generated")")
+jq --argjson p "$layer" --argjson L "$ladder" <<<"$generated" '
   def hex2: ("0123456789abcdef" | explode) as $d
     | ascii_downcase | explode | map(. as $c | $d | index($c)) | .[0] * 16 + .[1];
   def rgb: ltrimstr("#") | [.[0:2], .[2:4], .[4:6]] | map(hex2);
@@ -60,7 +66,9 @@ noctalia theme "$image" --both --scheme "$scheme" 2>/dev/null | jq --argjson p "
         cyan: .terminal_bright_cyan, white: .terminal_bright_white }
     }
   };
-  { dark: (.dark | variant), light: (.light | variant) }' >"$tmp"
+  def ladder: .mSurface = $L.surface | .mSurfaceVariant = $L.layer2
+    | .mHover = $L.layer3 | .terminal.background = $L.surface;
+  { dark: (.dark | variant | ladder), light: (.light | variant) }' >"$tmp"
 
 mv "$tmp" "$palette_dir/$name.json"
 trap - EXIT
