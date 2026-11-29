@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# VS Code: "Noctalia" theme from a local extension whose theme file Noctalia's
+# vscode template writes. Omarchy: Omarchy's own VS Code theme setter.
+settings="$HOME/.config/Code/User/settings.json"
+ext_base="$HOME/.vscode/extensions"
+ext="$ext_base/local.noctalia-theme"
+
+register_extension() {
+  mkdir -p "$ext/themes"
+  cat >"$ext/package.json" <<'JSON'
+{
+  "name": "noctalia-theme",
+  "displayName": "Noctalia",
+  "description": "Colors from the current wallpaper (Noctalia)",
+  "publisher": "local",
+  "version": "1.0.0",
+  "engines": { "vscode": "^1.70.0" },
+  "categories": ["Themes"],
+  "contributes": {
+    "themes": [{ "label": "Noctalia", "uiTheme": "vs-dark", "path": "./themes/noctalia-color-theme.json", "_watch": true }]
+  }
+}
+JSON
+  local list="$ext_base/extensions.json" tmp
+  [[ -f $list ]] || echo '[]' >"$list"
+  tmp=$(mktemp)
+  jq --arg path "$ext" '
+    map(select(.identifier.id != "local.noctalia-theme")) + [{
+      identifier: { id: "local.noctalia-theme" },
+      version: "1.0.0",
+      location: { "$mid": 1, fsPath: $path, external: ("file://" + $path), path: $path, scheme: "file" },
+      relativeLocation: "local.noctalia-theme"
+    }]' "$list" >"$tmp" && mv "$tmp" "$list" || rm -f "$tmp"
+}
+
+set_color_theme() { # same edit as omarchy-theme-set-vscode
+  [[ -f $settings ]] || return 0
+  grep -q '"workbench.colorTheme"' "$settings" ||
+    sed -i --follow-symlinks -E '0,/\{/{s/\{/{\ "workbench.colorTheme": "",/}' "$settings"
+  sed -i --follow-symlinks -E "s|(\"workbench.colorTheme\"[[:space:]]*:[[:space:]]*\")[^\"]*(\")|\1$1\2|" "$settings"
+}
+
+command -v code >/dev/null || exit 0
+case $1 in
+  noctalia) register_extension; set_color_theme "Noctalia" ;;
+  *) omarchy-theme-set-vscode ;;
+esac
+exit 0

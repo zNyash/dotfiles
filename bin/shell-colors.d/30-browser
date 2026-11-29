@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Chromium-based browsers (Helium reads /etc/chromium/policies): theme color.
+# Noctalia: its surface color, through Omarchy's own policy writer.
+case $1 in
+  noctalia)
+    env="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/colors.env"
+    hex=$(sed -n 's/^surface=#\{0,1\}//p' "$env" 2>/dev/null | tr 'A-F' 'a-f')
+    [[ $hex =~ ^[0-9a-f]{6}$ ]] && omarchy-theme-set-browser-policy "$hex"
+    ;;
+  *) omarchy-theme-set-browser ;;
+esac
+exit 0
