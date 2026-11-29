@@ -1,20 +1,46 @@
 #!/usr/bin/env bash
-# Shadows /usr/bin/omarchy-launch-shell (~/.local/bin comes first on PATH), so
-# Omarchy's autostart and omarchy-restart-shell start whichever shell the
-# profile names. Profile: ~/.config/hypr/user/shell ("omarchy" | "noctalia");
-# anything else means omarchy. Switch with `shell-switch`.
+# Shadows /usr/bin/omarchy-launch-shell (~/.local/bin comes first on PATH,
+# see hypr/user/system/env.lua), so Omarchy's autostart and
+# omarchy-restart-shell start whichever shell the profile names.
+# Profile: ~/.config/hypr/user/shell ("omarchy" | "noctalia"); anything else
+# means omarchy. Switch with `shell-switch`.
 set -u
 
 profile_file=${SHELL_SWITCH_PROFILE_FILE:-$HOME/.config/hypr/user/shell}
 real_launcher=${SHELL_SWITCH_REAL_LAUNCHER:-/usr/bin/omarchy-launch-shell}
+stop_marker=${SHELL_SWITCH_STOP_MARKER:-${XDG_RUNTIME_DIR:-/tmp}/shell-switch-stopping}
+relaunch_delay=${SHELL_SWITCH_RELAUNCH_DELAY:-1}
 
-profile=$(tr -d '[:space:]' <"$profile_file" 2>/dev/null)
-logger -t omarchy-launch-shell "profile=${profile:-omarchy} args=$*" 2>/dev/null
+read_profile() {
+  local word
+  word=$(tr -d '[:space:]' <"$profile_file" 2>/dev/null)
+  [[ $word == noctalia ]] && echo noctalia || echo omarchy
+}
 
-if [[ $profile == noctalia ]]; then
-  # Idempotent: Omarchy may call this again (updates, restarts).
-  pgrep -x noctalia >/dev/null && exit 0
-  exec systemd-cat -t noctalia -- noctalia
-fi
+profile=$(read_profile)
+logger -t omarchy-launch-shell "profile=$profile args=$*" 2>/dev/null
 
-exec "$real_launcher" "$@"
+[[ $profile == noctalia ]] || exec "$real_launcher" "$@"
+
+# Idempotent: Omarchy may call this again (updates, restarts).
+pgrep -x noctalia >/dev/null && exit 0
+
+# Supervise Noctalia like Omarchy supervises its shell: relaunch after a crash
+# (at most 5 times a minute). A clean exit, a stop by shell-switch (marker
+# file), or a profile change ends supervision.
+attempts=0
+window_started=$SECONDS
+while true; do
+  systemd-cat -t noctalia -- noctalia
+  status=$?
+  ((status == 0)) && exit 0
+  [[ -e $stop_marker ]] && exit 0
+  [[ $(read_profile) == noctalia ]] || exit 0
+  if ((SECONDS - window_started > 60)); then attempts=0; window_started=$SECONDS; fi
+  if ((++attempts > 5)); then
+    logger -t omarchy-launch-shell "Giving up on Noctalia after $attempts relaunches in under a minute." 2>/dev/null
+    exit 1
+  fi
+  logger -t omarchy-launch-shell "Noctalia exited with status $status; relaunching." 2>/dev/null
+  sleep "$relaunch_delay"
+done

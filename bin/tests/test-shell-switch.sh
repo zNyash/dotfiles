@@ -15,13 +15,32 @@ setup() {
   export SHELL_SWITCH_REAL_LAUNCHER="$tmp/stubs/real-launcher"
   export STUB_LOG="$log" STUB_DIR="$tmp"
   # Generic stub: log argv.
-  for cmd in real-launcher systemd-cat noctalia quickshell notify-send shell-switch-colors; do
+  export SHELL_SWITCH_STOP_MARKER="$tmp/stopping" SHELL_SWITCH_RELAUNCH_DELAY=0
+  for cmd in real-launcher quickshell notify-send shell-switch-colors logger; do
     cat >"$tmp/stubs/$cmd" <<'EOF'
 #!/usr/bin/env bash
 echo "$(basename "$0") $*" >>"$STUB_LOG"
 EOF
     chmod +x "$tmp/stubs/$cmd"
   done
+  # systemd-cat: log, then run the wrapped command (after "-t TAG --").
+  cat >"$tmp/stubs/systemd-cat" <<'EOF'
+#!/usr/bin/env bash
+echo "systemd-cat $*" >>"$STUB_LOG"
+"${@:4}"
+EOF
+  # noctalia: exits with the next code from $STUB_DIR/exit-codes (default 0);
+  # optionally rewrites the profile first.
+  cat >"$tmp/stubs/noctalia" <<'EOF'
+#!/usr/bin/env bash
+echo "noctalia $*" >>"$STUB_LOG"
+[[ "$1 $2" == "msg wallpaper-get" ]] && { echo /walls/current.png; exit 0; }
+[[ -e $STUB_DIR/switch-profile-on-exit ]] && echo omarchy >"$SHELL_SWITCH_PROFILE_FILE"
+code=0
+if [[ -s $STUB_DIR/exit-codes ]]; then code=$(head -1 "$STUB_DIR/exit-codes"); sed -i 1d "$STUB_DIR/exit-codes"; fi
+exit "$code"
+EOF
+  chmod +x "$tmp/stubs/systemd-cat" "$tmp/stubs/noctalia"
   # pgrep: "running" when $STUB_DIR/noctalia-running exists.
   cat >"$tmp/stubs/pgrep" <<'EOF'
 #!/usr/bin/env bash
@@ -39,6 +58,7 @@ EOF
   cat >"$tmp/stubs/pkill" <<'EOF'
 #!/usr/bin/env bash
 echo "pkill $*" >>"$STUB_LOG"
+[[ -e $SHELL_SWITCH_STOP_MARKER ]] && echo "stop-marker-present" >>"$STUB_LOG"
 rm -f "$STUB_DIR/noctalia-running"
 EOF
   chmod +x "$tmp/stubs/pgrep" "$tmp/stubs/hyprctl" "$tmp/stubs/pkill"
@@ -103,13 +123,6 @@ teardown
 setup
 echo noctalia >"$SHELL_SWITCH_PROFILE_FILE"
 touch "$tmp/noctalia-running"
-cat >"$tmp/stubs/noctalia" <<'EOF'
-#!/usr/bin/env bash
-echo "noctalia $*" >>"$STUB_LOG"
-[[ "$1 $2" == "msg wallpaper-get" ]] && echo /walls/current.png
-exit 0
-EOF
-chmod +x "$tmp/stubs/noctalia"
 "$switch" omarchy >/dev/null
 check switch_passes_noctalia_wallpaper_to_omarchy logged "shell-switch-colors omarchy --wallpaper /walls/current.png"
 teardown
@@ -141,6 +154,52 @@ rc=$?
 check start_failure_exit_code [ "$rc" -eq 3 ]
 check start_failure_retries_once [ "$(grep -c 'exec_cmd("omarchy-launch-shell")' "$log")" -eq 2 ]
 check start_failure_notifies logged "notify-send -u critical"
+teardown
+
+noctalia_starts() { grep -c '^noctalia $' "$log"; }
+
+setup
+echo noctalia >"$SHELL_SWITCH_PROFILE_FILE"
+printf '1\n0\n' >"$tmp/exit-codes"
+"$wrapper"
+check wrapper_relaunches_noctalia_after_crash [ "$(noctalia_starts)" -eq 2 ]
+teardown
+
+setup
+echo noctalia >"$SHELL_SWITCH_PROFILE_FILE"
+"$wrapper"
+check wrapper_stops_on_clean_exit [ "$(noctalia_starts)" -eq 1 ]
+teardown
+
+setup
+echo noctalia >"$SHELL_SWITCH_PROFILE_FILE"
+printf '1\n' >"$tmp/exit-codes"
+touch "$SHELL_SWITCH_STOP_MARKER"
+"$wrapper"
+check wrapper_no_relaunch_on_deliberate_stop [ "$(noctalia_starts)" -eq 1 ]
+teardown
+
+setup
+echo noctalia >"$SHELL_SWITCH_PROFILE_FILE"
+printf '1\n' >"$tmp/exit-codes"
+touch "$tmp/switch-profile-on-exit"
+"$wrapper"
+check wrapper_no_relaunch_after_profile_change [ "$(noctalia_starts)" -eq 1 ]
+teardown
+
+setup
+echo noctalia >"$SHELL_SWITCH_PROFILE_FILE"
+printf '1\n1\n1\n1\n1\n1\n1\n1\n' >"$tmp/exit-codes"
+"$wrapper"
+check wrapper_gives_up_after_5_relaunches [ "$(noctalia_starts)" -eq 6 ]
+teardown
+
+setup
+echo noctalia >"$SHELL_SWITCH_PROFILE_FILE"
+touch "$tmp/noctalia-running"
+"$switch" omarchy >/dev/null
+check switch_marks_noctalia_stop_as_deliberate logged "stop-marker-present"
+check switch_clears_stop_marker [ ! -e "$SHELL_SWITCH_STOP_MARKER" ]
 teardown
 
 ((fails == 0)) && echo "all shell-switch tests passed"

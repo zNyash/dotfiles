@@ -16,7 +16,8 @@ setup() {
   export SHELL_SWITCH_OMARCHY_STATE="$tmp/state"
   export SHELL_SWITCH_COLORS_D="$tmp/colors.d"
   export SHELL_SWITCH_READY_TIMEOUT=1
-  for cmd in omarchy-theme-set omarchy-theme-bg-set omarchy-shell shell-switch-colors omazed; do
+  printf '#!/usr/bin/env bash\necho "omarchy-theme-set $* wait=${OMARCHY_THEME_WAIT:-} skipbg=${OMARCHY_THEME_SKIP_BACKGROUND:-}" >>"$STUB_LOG"\n' >"$tmp/stubs/omarchy-theme-set"
+  for cmd in omarchy-theme-bg-set omarchy-shell shell-switch-colors omazed; do
     printf '#!/usr/bin/env bash\necho "%s $*" >>"$STUB_LOG"\n' "$cmd" >"$tmp/stubs/$cmd"
   done
   # noctalia: wallpaper-get prints $STUB_DIR/noctalia-wallpaper contents.
@@ -67,6 +68,8 @@ setup
 check omarchy_reapplies_current_theme logged "omarchy-theme-set catppuccin"
 check omarchy_takes_noctalia_wallpaper logged "omarchy-theme-bg-set $tmp/noctalia-bg.png"
 check omarchy_wallpaper_after_theme logged_before "omarchy-theme-set catppuccin" "omarchy-theme-bg-set"
+check omarchy_theme_set_waits_for_app_setters logged "wait=1"
+check omarchy_theme_set_keeps_background logged "skipbg=1"
 teardown
 
 setup

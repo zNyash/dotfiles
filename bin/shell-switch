@@ -41,9 +41,14 @@ stop_omarchy() {
   local tries=0
   while quickshell kill -p "$omarchy_shell_dir" --any-display >/dev/null 2>&1 && ((tries++ < 20)); do :; done
 }
+stop_marker=${SHELL_SWITCH_STOP_MARKER:-${XDG_RUNTIME_DIR:-/tmp}/shell-switch-stopping}
 stop_noctalia() {
+  # The marker tells the wrapper's supervisor this stop is deliberate.
+  touch "$stop_marker"
   pkill -x noctalia
-  for _ in $(seq 50); do pgrep -x noctalia >/dev/null || return 0; sleep 0.1; done
+  for _ in $(seq 50); do pgrep -x noctalia >/dev/null || break; sleep 0.1; done
+  sleep 0.3 # let the supervisor see the marker before it is removed
+  rm -f "$stop_marker"
 }
 
 # Noctalia's wallpaper, read while it still runs, carries over to Omarchy.

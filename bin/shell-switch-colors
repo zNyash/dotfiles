@@ -45,7 +45,9 @@ case $profile in
   omarchy)
     wait_until omarchy-shell shell ping
     theme=$(cat "$state/theme.name" 2>/dev/null)
-    [[ -n $theme ]] && omarchy-theme-set "$theme"
+    # Wait for Omarchy's app setters (GTK, VS Code, ...) so nothing races the
+    # shell-colors.d scripts below; keep the background (set next, or unchanged).
+    [[ -n $theme ]] && OMARCHY_THEME_WAIT=1 OMARCHY_THEME_SKIP_BACKGROUND=1 omarchy-theme-set "$theme"
     [[ -n $wallpaper && -f $wallpaper ]] && omarchy-theme-bg-set "$wallpaper"
     ;;
   *) echo "usage: shell-switch-colors <omarchy|noctalia> [--keep-wallpaper|--wallpaper PATH]" >&2; exit 2 ;;
