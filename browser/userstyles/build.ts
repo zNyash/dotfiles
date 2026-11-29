@@ -236,7 +236,7 @@ export function noctaliaInput(file: string): Input {
   };
 }
 
-function omarchyInput(): Input {
+export function omarchyInput(): Input {
   const dir = `${Deno.env.get("HOME")}/.local/state/omarchy/current/theme`;
   // deno-lint-ignore no-explicit-any
   const c = parseToml(Deno.readTextFileSync(`${dir}/colors.toml`)) as any;

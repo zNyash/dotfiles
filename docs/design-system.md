@@ -38,6 +38,7 @@ Something already on `surface_container_high` (a menu, a popover) steps up to
 | Luciole | `noctalia/templates/luciole-colors.toml` |
 | GTK 3 / GTK 4 | `noctalia/templates/gtk3.css`, `noctalia/templates/gtk4.css` |
 | Browser (Catppuccin userstyles) | `noctalia/templates/userstyles-palette.json` → `browser/userstyles/build.ts` |
+| Discord (Vencord theme) | same palette → `discord/build.ts` (Catppuccin for Discord) |
 | VS Code | `noctalia/templates/vscode-theme.json` |
 | Neovim | `noctalia/templates/nvim-colors.lua` |
 | Terminals, btop, Hyprland borders | Noctalia's built-in / own templates (terminal colors, not regions) |
