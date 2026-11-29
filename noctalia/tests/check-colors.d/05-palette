@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
-# Noctalia UI: custom "wallpaper-layer" palette with an 8% on_surface hover;
-# app templates rendered from the full wallpaper palette (not the custom one).
-pal=$(ls -t "$HOME"/.config/noctalia/palettes/wallpaper-layer-*.json | head -1)
+# Palette: app colors follow the ACTIVE Noctalia palette. While the custom
+# wallpaper-layer palette is active, also check its 8% layer hover.
 env="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/colors.env"
+scheme=$(noctalia msg color-scheme-get)
 fails=0
 t() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fails=1; fi; }
-t palette_selected '[[ $(noctalia msg color-scheme-get) == "custom $(basename "$pal" .json)" ]]'
-t hover_is_solid_color '[[ $(jq -r ".dark.mHover" "$pal") =~ ^#[0-9a-f]{6}$ ]]'
-t hover_is_close_to_surface '[[ $(jq -r ".dark.mHover" "$pal") != "$(jq -r ".dark.mOnSurface" "$pal")" ]]'
-t apps_share_palette_surface '[[ $(sed -n "s/^surface=//p" "$env") == "$(jq -r ".dark.mSurface" "$pal")" ]]'
-t apps_get_real_container_shades '[[ $(sed -n "s/^surface_container=//p" "$env") != "$(jq -r ".dark.mSurfaceVariant" "$pal")" ]]'
+t apps_colors_generated '[[ $(sed -n "s/^primary=//p" "$env") =~ ^#[0-9a-fA-F]{6}$ ]]'
+if [[ $scheme == "custom wallpaper-layer-"* ]]; then
+  pal="$HOME/.config/noctalia/palettes/${scheme#custom }.json"
+  t hover_is_solid_color '[[ $(jq -r ".dark.mHover" "$pal") =~ ^#[0-9a-f]{6}$ ]]'
+  t hover_is_close_to_surface '[[ $(jq -r ".dark.mHover" "$pal") != "$(jq -r ".dark.mOnSurface" "$pal")" ]]'
+  t apps_share_palette_surface '[[ $(sed -n "s/^surface=//p" "$env") == "$(jq -r ".dark.mSurface" "$pal")" ]]'
+else
+  echo "ok   wallpaper_palette_checks_skipped (active: $scheme)"
+fi
 exit $fails

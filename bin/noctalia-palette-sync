@@ -6,19 +6,21 @@
 #    "wallpaper-layer-a"/"-b", with hover = the color an 8% on_surface state layer
 #    gives over surface, as a solid color (Noctalia ignores alpha in hover),
 #    instead of Noctalia's solid accent hover.
-# 2. Renders the app templates (noctalia/templates/apps.toml) from the same
-#    wallpaper with the full generated palette. Noctalia's shell-side template
-#    engine would use the custom palette, whose derived shades are poorer.
+# Does nothing unless "wallpaper-layer-a"/"-b" is the active palette (select it
+# once in Noctalia's settings to opt in); any other palette choice is kept.
+# App templates follow the active palette through Noctalia (config.toml).
 # Runs on Noctalia's wallpaper_changed hook and from shell-switch-colors.
 set -euo pipefail
 
 palette_dir=${NOCTALIA_PALETTE_DIR:-$HOME/.config/noctalia/palettes}
-apps_templates=${NOCTALIA_APPS_TEMPLATES:-$HOME/.config/noctalia/templates/apps.toml}
 scheme=${NOCTALIA_SCHEME:-m3-content} # matches [theme] wallpaper_scheme
 layer=${NOCTALIA_HOVER_LAYER:-8}      # hover state layer strength, percent
 # Two names, used alternately: re-selecting an unchanged name may not make
 # Noctalia re-read the file, switching names always does.
 current=$(noctalia msg color-scheme-get 2>/dev/null || true)
+# Only while this palette is the active one: a palette picked in Noctalia's
+# settings (built-in, community, other custom) is left alone.
+[[ $current == "custom wallpaper-layer-"* ]] || exit 0
 if [[ $current == "custom wallpaper-layer-a" ]]; then name=wallpaper-layer-b; else name=wallpaper-layer-a; fi
 
 # An argument counts only if it is an image file (hooks may pass other values).
@@ -63,4 +65,3 @@ noctalia theme "$image" --both --scheme "$scheme" 2>/dev/null | jq --argjson p "
 mv "$tmp" "$palette_dir/$name.json"
 trap - EXIT
 noctalia msg color-scheme-set custom "$name" >/dev/null
-noctalia theme "$image" --dark --scheme "$scheme" -c "$apps_templates" >/dev/null 2>&1

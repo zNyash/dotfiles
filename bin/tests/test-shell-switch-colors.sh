@@ -54,13 +54,14 @@ guard="$repo/omarchy-hooks/theme-set.d/zz-noctalia-guard"
 setup
 "$colors" noctalia
 check noctalia_takes_omarchy_wallpaper logged "noctalia msg wallpaper-set $tmp/omarchy-bg.png"
-check noctalia_syncs_palette_and_templates logged "noctalia-palette-sync"
+check noctalia_refreshes_wallpaper_palette logged "noctalia-palette-sync"
+check noctalia_applies_templates logged "noctalia msg templates-apply"
 teardown
 
 setup
 "$colors" noctalia --keep-wallpaper
 check keep_wallpaper_skips_wallpaper_set not_logged "wallpaper-set"
-check keep_wallpaper_still_syncs logged "noctalia-palette-sync"
+check keep_wallpaper_still_applies_templates logged "noctalia msg templates-apply"
 teardown
 
 setup

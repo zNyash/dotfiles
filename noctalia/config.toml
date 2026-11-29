@@ -32,18 +32,56 @@ directory = "/home/nyash/Wallpapers"
 
 [theme]
 mode = "dark"
-# Wallpaper colors through the custom palette "wallpaper-layer-a" (or -b), which
-# bin/noctalia-palette-sync regenerates on every wallpaper change: same colors
-# as the wallpaper scheme, but hover is on_surface at 8% (a layer) instead of
-# a solid accent fill.
+# The palette picked in Noctalia's settings wins (state settings.toml). The
+# custom "wallpaper-layer-a"/"-b" palette (wallpaper colors, 8% layer hover) is
+# kept up to date by bin/noctalia-palette-sync while it is the active one.
 source = "custom"
 custom_palette = "wallpaper-layer-a"
 wallpaper_scheme = "m3-content"
 
   [theme.templates]
-  enable_builtin_templates = false # app templates: templates/apps.toml
+  enable_builtin_templates = false # app templates: [theme.templates.user.*] below
   builtin_ids = []
   enable_community_templates = false
 
 [hooks]
 wallpaper_changed = ["bash ~/.config/dotfiles/bin/noctalia-palette-sync"]
+
+# App color templates, rendered by Noctalia from the ACTIVE palette (whatever is
+# picked in its settings). Paths: use ~ or absolute; $HOME is not expanded.
+# Outputs go to profile-owned paths; per-profile selection is in
+# ~/.config/dotfiles/bin/shell-colors.d/.
+
+[theme.templates.user.kitty]
+input_path = "/usr/share/noctalia/assets/templates/kitty/kitty.conf"
+output_path = "~/.config/kitty/themes/noctalia.conf"
+post_hook = "pkill -USR1 -x kitty || true"
+
+[theme.templates.user.hyprland]
+input_path = "/usr/share/noctalia/assets/templates/hyprland/hyprland.lua"
+output_path = "~/.local/state/noctalia/hyprland-colors.lua"
+post_hook = "hyprctl reload"
+
+[theme.templates.user.btop]
+input_path = "/usr/share/noctalia/assets/templates/btop/btop.theme"
+output_path = "~/.config/btop/themes/noctalia.theme"
+post_hook = "pkill -USR2 -x btop || true"
+
+# Key colors for scripts; its hook re-applies the browser color and rebuilds
+# the recolored GTK theme (bin/noctalia-colors-hook).
+[theme.templates.user.colors]
+input_path = "~/.config/noctalia/templates/colors.env"
+output_path = "~/.local/state/noctalia/colors.env"
+post_hook = "bash ~/.config/dotfiles/bin/noctalia-colors-hook"
+
+# VS Code: written straight into the local "Noctalia" theme extension
+# (its package.json sets _watch, so open windows update live).
+[theme.templates.user.vscode]
+input_path = "~/.config/noctalia/templates/vscode-theme.json"
+output_path = "~/.vscode/extensions/local.noctalia-theme/themes/noctalia-color-theme.json"
+
+# Neovim: standalone colorscheme on the default runtimepath (no theme plugin).
+[theme.templates.user.nvim]
+input_path = "~/.config/noctalia/templates/nvim-colors.lua"
+output_path = "~/.local/share/nvim/site/colors/noctalia.lua"
+post_hook = "bash ~/.config/dotfiles/bin/shell-colors.d/50-nvim noctalia"

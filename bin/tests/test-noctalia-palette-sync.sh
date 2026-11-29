@@ -12,6 +12,7 @@ setup() {
   export STUB_LOG="$log" STUB_DIR="$tmp"
   export NOCTALIA_PALETTE_DIR="$tmp/palettes" NOCTALIA_APPS_TEMPLATES="$tmp/apps.toml"
   echo /walls/a.png >"$tmp/wallpaper"
+  echo "custom wallpaper-layer-b" >"$tmp/scheme"
   roles='"primary":"#c8c0f3","on_primary":"#302b53","secondary":"#c9c3da","on_secondary":"#312e40","tertiary":"#efb6d7","on_tertiary":"#4a2539","error":"#ffb4ab","on_error":"#690005","surface":"#141316","on_surface":"#e5e1e5","surface_variant":"#48464e","on_surface_variant":"#c9c5cf","outline":"#938f99","shadow":"#000000","hover":"#efb6d7","on_hover":"#4a2539","terminal_background":"#141316","terminal_foreground":"#e5e1e5","terminal_cursor":"#e5e1e5","terminal_cursor_text":"#141316","terminal_selection_bg":"#48464e","terminal_selection_fg":"#e5e1e5","terminal_normal_black":"#1c1b1f","terminal_normal_red":"#f2b8b5","terminal_normal_green":"#b8f2c4","terminal_normal_yellow":"#f2e2b8","terminal_normal_blue":"#b8c7f2","terminal_normal_magenta":"#e2b8f2","terminal_normal_cyan":"#b8eef2","terminal_normal_white":"#e5e1e5","terminal_bright_black":"#48464e","terminal_bright_red":"#ffd0cd","terminal_bright_green":"#d0ffdb","terminal_bright_yellow":"#fff2d0","terminal_bright_blue":"#d0dcff","terminal_bright_magenta":"#f2d0ff","terminal_bright_cyan":"#d0fcff","terminal_bright_white":"#ffffff"'
   echo "{\"dark\":{$roles},\"light\":{${roles//#141316/#fdf8fd}}}" >"$tmp/fixture.json"
   cat >"$tmp/stubs/noctalia" <<'STUB'
@@ -32,6 +33,7 @@ check() { local n=$1; shift; if "$@"; then echo "ok   $n"; else echo "FAIL $n"; 
 # The palette written last (sync alternates wallpaper-layer-a / -b).
 pal() { jq -r "$1" "$(ls -t "$tmp"/palettes/wallpaper-layer-*.json | head -1)" 2>/dev/null; }
 logged() { grep -qF -- "$1" "$log"; }
+not_logged() { ! grep -qF -- "$1" "$log"; }
 
 setup
 "$sync"
@@ -44,7 +46,7 @@ check maps_terminal [ "$(pal .dark.terminal.normal.red)" = "#f2b8b5" ]
 check has_light_variant [ "$(pal .light.mSurface)" = "#fdf8fd" ]
 check generates_from_current_wallpaper logged "noctalia theme /walls/a.png --both --scheme m3-content"
 check selects_palette_a_first logged "noctalia msg color-scheme-set custom wallpaper-layer-a"
-check renders_app_templates_from_wallpaper logged "noctalia theme /walls/a.png --dark --scheme m3-content -c $tmp/apps.toml"
+check does_not_render_app_templates_itself not_logged " -c "
 teardown
 
 setup
@@ -80,6 +82,13 @@ setup
 echo "custom wallpaper-layer-b" >"$tmp/scheme"
 "$sync"
 check alternates_back_to_a logged "noctalia msg color-scheme-set custom wallpaper-layer-a"
+teardown
+
+setup
+echo "community Catppuccin Mocha Mauve-Lavender" >"$tmp/scheme"
+"$sync"
+check leaves_other_palette_choice_alone not_logged "color-scheme-set"
+check writes_nothing_when_not_active [ -z "$(ls "$tmp/palettes")" ]
 teardown
 
 ((fails == 0)) && echo "all palette-sync tests passed"

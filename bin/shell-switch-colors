@@ -2,7 +2,7 @@
 # Re-apply app colors and wallpaper for a shell profile.
 #   shell-switch-colors noctalia [--keep-wallpaper]
 #       Noctalia takes Omarchy's current background (unless --keep-wallpaper)
-#       and regenerates its palette and the app templates from it.
+#       and re-applies the app templates from the active palette.
 #   shell-switch-colors omarchy [--wallpaper PATH]
 #       Re-applies the current Omarchy theme, then sets PATH (Noctalia's last
 #       wallpaper) as Omarchy's background so the desktop image doesn't change.
@@ -40,7 +40,8 @@ case $profile in
       bg=$(readlink -f "$state/background" 2>/dev/null)
       [[ -f $bg ]] && noctalia msg wallpaper-set "$bg"
     fi
-    noctalia-palette-sync # palette with layer hover + app templates
+    noctalia-palette-sync # refresh the wallpaper palette, if it is the active one
+    noctalia msg templates-apply
     ;;
   omarchy)
     wait_until omarchy-shell shell ping
