@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Omarchy theme-set hook (runs last: "zz"). On the Noctalia profile, an
+# `omarchy theme set` (by hand or by an update) must not leave Omarchy colors
+# behind: re-apply Noctalia's, keeping Noctalia's wallpaper.
+[[ $(shell-profile 2>/dev/null) == noctalia ]] || exit 0
+shell-switch-colors noctalia --keep-wallpaper

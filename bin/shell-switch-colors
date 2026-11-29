@@ -1,4 +1,59 @@
 #!/usr/bin/env bash
-# Re-apply app colors for a shell profile. Filled in by the color tasks.
-#   shell-switch-colors <omarchy|noctalia>
+# Re-apply app colors and wallpaper for a shell profile.
+#   shell-switch-colors noctalia [--keep-wallpaper]
+#       Noctalia takes Omarchy's current background (unless --keep-wallpaper)
+#       and regenerates its templates from it.
+#   shell-switch-colors omarchy [--wallpaper PATH]
+#       Re-applies the current Omarchy theme, then sets PATH (Noctalia's last
+#       wallpaper) as Omarchy's background so the desktop image doesn't change.
+# Afterwards every executable in shell-colors.d/ runs with the profile name, to
+# point app selections (btop, Neovim, GTK, ...) at that profile's colors.
+set -u
+
+profile=${1:-}
+shift || true
+keep_wallpaper=0 wallpaper=""
+while (($#)); do
+  case $1 in
+    --keep-wallpaper) keep_wallpaper=1 ;;
+    --wallpaper) wallpaper=${2:-}; shift ;;
+  esac
+  shift
+done
+
+state=${SHELL_SWITCH_OMARCHY_STATE:-$HOME/.local/state/omarchy/current}
+colors_d=${SHELL_SWITCH_COLORS_D:-$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/shell-colors.d}
+timeout_s=${SHELL_SWITCH_READY_TIMEOUT:-20}
+
+wait_until() { # command... : retry until success or timeout
+  local deadline=$((SECONDS + timeout_s))
+  until "$@" >/dev/null 2>&1; do
+    ((SECONDS >= deadline)) && return 1
+    sleep 0.2
+  done
+}
+
+case $profile in
+  noctalia)
+    wait_until noctalia msg status
+    if ((!keep_wallpaper)); then
+      bg=$(readlink -f "$state/background" 2>/dev/null)
+      [[ -f $bg ]] && noctalia msg wallpaper-set "$bg"
+    fi
+    noctalia msg templates-apply
+    ;;
+  omarchy)
+    wait_until omarchy-shell shell ping
+    theme=$(cat "$state/theme.name" 2>/dev/null)
+    [[ -n $theme ]] && omarchy-theme-set "$theme"
+    [[ -n $wallpaper && -f $wallpaper ]] && omarchy-theme-bg-set "$wallpaper"
+    ;;
+  *) echo "usage: shell-switch-colors <omarchy|noctalia> [--keep-wallpaper|--wallpaper PATH]" >&2; exit 2 ;;
+esac
+
+if [[ -d $colors_d ]]; then
+  for script in "$colors_d"/*; do
+    [[ -x $script ]] && "$script" "$profile"
+  done
+fi
 exit 0

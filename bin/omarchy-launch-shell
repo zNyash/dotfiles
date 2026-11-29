@@ -9,6 +9,7 @@ profile_file=${SHELL_SWITCH_PROFILE_FILE:-$HOME/.config/hypr/user/shell}
 real_launcher=${SHELL_SWITCH_REAL_LAUNCHER:-/usr/bin/omarchy-launch-shell}
 
 profile=$(tr -d '[:space:]' <"$profile_file" 2>/dev/null)
+logger -t omarchy-launch-shell "profile=${profile:-omarchy} args=$*" 2>/dev/null
 
 if [[ $profile == noctalia ]]; then
   # Idempotent: Omarchy may call this again (updates, restarts).
