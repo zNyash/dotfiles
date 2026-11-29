@@ -1,2 +1,4 @@
 -- Noctalia shell profile.
-require("hypr.user.lib.utils").load("hypr.user.shells.noctalia", {})
+require("hypr.user.lib.utils").load("hypr.user.shells.noctalia", {
+  "bindings",
+})
