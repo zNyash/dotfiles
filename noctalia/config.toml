@@ -32,20 +32,16 @@ directory = "/home/nyash/Wallpapers"
 
 [theme]
 mode = "dark"
-# The palette picked in Noctalia's settings wins (state settings.toml). The
-# custom "wallpaper-layer-a"/"-b" palette (wallpaper colors, layer-ladder surfaces) is
-# kept up to date by bin/noctalia-palette-sync while it is the active one.
-source = "custom"
-custom_palette = "wallpaper-layer-a"
+# The palette picked in Noctalia's settings wins (state settings.toml). Every
+# app follows its roles through docs/design-system.md; for wallpaper colors use
+# Noctalia's own wallpaper source.
+source = "wallpaper"
 wallpaper_scheme = "m3-content"
 
   [theme.templates]
   enable_builtin_templates = false # app templates: [theme.templates.user.*] below
   builtin_ids = []
   enable_community_templates = false
-
-[hooks]
-wallpaper_changed = ["bash ~/.config/dotfiles/bin/noctalia-palette-sync"]
 
 # App color templates, rendered by Noctalia from the ACTIVE palette (whatever is
 # picked in its settings). Paths: use ~ or absolute; $HOME is not expanded.

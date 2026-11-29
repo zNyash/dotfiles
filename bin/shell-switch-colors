@@ -40,7 +40,6 @@ case $profile in
       bg=$(readlink -f "$state/background" 2>/dev/null)
       [[ -f $bg ]] && noctalia msg wallpaper-set "$bg"
     fi
-    noctalia-palette-sync # refresh the wallpaper palette, if it is the active one
     noctalia msg templates-apply
     ;;
   omarchy)
