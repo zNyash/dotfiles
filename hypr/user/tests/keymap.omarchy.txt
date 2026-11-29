@@ -1,0 +1,18 @@
+# Omarchy-shell keymap (added to keymap.shared.txt)
+SUPER|R|Launcher
+SUPER|TAB|Window switcher
+SUPER SHIFT|TAB|Window switcher (reverse)
+ALT|TAB|Window switcher
+SHIFT ALT|TAB|Window switcher (reverse)
+SUPER CTRL|L|Lock
+SUPER SHIFT|SLASH|Keybindings
+-|XF86AudioRaiseVolume|Volume up
+-|XF86AudioLowerVolume|Volume down
+ALT|XF86AudioRaiseVolume|Volume up (fine)
+ALT|XF86AudioLowerVolume|Volume down (fine)
+-|XF86AudioMute|Mute
+-|XF86AudioMicMute|Mute microphone
+-|XF86AudioPlay|Play/pause
+-|XF86AudioPause|Pause
+-|XF86AudioNext|Next track
+-|XF86AudioPrev|Previous track

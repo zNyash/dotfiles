@@ -1,0 +1,80 @@
+# Shared keymap (both shells). Format: MODS|KEY|description
+# MODS in order SUPER SHIFT CTRL ALT, or - for none. N-M (single digits) expands to a range.
+
+# Apps
+SUPER|RETURN|Terminal
+SUPER SHIFT|RETURN|Browser
+SUPER|E|File manager
+SUPER SHIFT|E|File manager (cwd)
+SUPER|C|Code editor
+SUPER|A|Claude
+SUPER|D|Discord / Discord workspace
+SUPER|M|Music (cliamp)
+SUPER SHIFT|M|Lofi (cliamp)
+SUPER SHIFT ALT|Y|YouTube
+SUPER SHIFT ALT|W|WhatsApp
+SUPER SHIFT ALT|T|Twitch
+SHIFT CTRL|ESCAPE|btop
+
+# Windows
+SUPER|W|Close window
+CTRL ALT|DELETE|Close all windows
+SUPER|T|Float/tile
+SUPER SHIFT|T|Toggle split
+SUPER|O|Pop out
+SUPER|P|Pin
+SUPER|F|Maximize
+SUPER ALT|F|Fullscreen
+SUPER CTRL|F|Tiled fullscreen
+SUPER|H|Focus left
+SUPER|J|Focus down
+SUPER|K|Focus up
+SUPER|L|Focus right
+SUPER|Left|Focus left
+SUPER|Down|Focus down
+SUPER|Up|Focus up
+SUPER|Right|Focus right
+SUPER ALT|H|Move left
+SUPER ALT|J|Move down
+SUPER ALT|K|Move up
+SUPER ALT|L|Move right
+SUPER ALT|Left|Move left
+SUPER ALT|Down|Move down
+SUPER ALT|Up|Move up
+SUPER ALT|Right|Move right
+SUPER SHIFT|H|Swap left
+SUPER SHIFT|J|Swap down
+SUPER SHIFT|K|Swap up
+SUPER SHIFT|L|Swap right
+SUPER SHIFT|Left|Swap left
+SUPER SHIFT|Down|Swap down
+SUPER SHIFT|Up|Swap up
+SUPER SHIFT|Right|Swap right
+SUPER|MINUS|Shrink split
+SUPER|EQUAL|Grow split
+SUPER ALT|MINUS|Shrink split (fine)
+SUPER ALT|EQUAL|Grow split (fine)
+SUPER SHIFT|MINUS|Shrink split (big)
+SUPER SHIFT|EQUAL|Grow split (big)
+SUPER|mouse:272|Move window
+SUPER|mouse:273|Resize window
+SUPER|BACKSPACE|Transparency (window)
+SUPER SHIFT|BACKSPACE|Transparency (all)
+
+# Workspaces
+SUPER|0-9|Workspace N
+SUPER ALT|0-9|Move window to workspace N
+SUPER SHIFT ALT|0-9|Move window silently to workspace N
+SUPER|mouse_down|Next workspace
+SUPER|mouse_up|Previous workspace
+
+# Capture
+-|PRINT|Screenshot
+SUPER SHIFT|S|Screenshot
+SUPER CTRL|C|Color picker
+SUPER CTRL|O|OCR
+
+# Display
+SUPER SHIFT|F9|60 Hz
+SUPER SHIFT|F10|120 Hz
+SUPER SHIFT|F11|165 Hz
