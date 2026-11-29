@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# GTK: recolored Colloid theme built from Noctalia colors and selected.
+env="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/colors.env"
+theme="$HOME/.local/share/themes/Colloid-Dark-Noctalia"
+primary=$(sed -n 's/^primary=//p' "$env" | tr 'A-F' 'a-f')
+fails=0
+t() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fails=1; fi; }
+t gtk3_css_uses_noctalia_primary 'grep -qi -- "$primary" "$theme/gtk-3.0/gtk.css"'
+t gtk3_css_has_no_catppuccin_accent '! grep -qi "#8caaee" "$theme/gtk-3.0/gtk.css"'
+t gtk4_css_uses_noctalia_primary 'grep -qi -- "$primary" "$theme/gtk-4.0/gtk.css"'
+t gtk_theme_selected '[[ $(gsettings get org.gnome.desktop.interface gtk-theme) == "'"'"'Colloid-Dark-Noctalia'"'"'" ]]'
+t gtk4_libadwaita_link '[[ $(readlink -f "$HOME/.config/gtk-4.0/gtk.css") == "$theme/gtk-4.0/gtk.css" ]]'
+exit $fails

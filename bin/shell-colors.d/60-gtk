@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# GTK 3 theme name and the GTK 4 / libadwaita links in ~/.config/gtk-4.0.
+case $1 in
+  noctalia) name=Colloid-Dark-Noctalia ;;
+  *) name=Colloid-Dark-Catppuccin ;;
+esac
+theme="$HOME/.local/share/themes/$name"
+[[ -d $theme ]] || exit 0
+for f in gtk.css gtk-dark.css assets; do
+  [[ -e $theme/gtk-4.0/$f ]] && ln -sfn "$theme/gtk-4.0/$f" "$HOME/.config/gtk-4.0/$f"
+done
+sed -i "s/^gtk-theme-name=.*/gtk-theme-name=$name/" "$HOME/.config/gtk-3.0/settings.ini" 2>/dev/null
+# Flip away and back so running GTK 3 apps reload even when the name is unchanged.
+gsettings set org.gnome.desktop.interface gtk-theme Adwaita
+gsettings set org.gnome.desktop.interface gtk-theme "$name"
+exit 0
