@@ -138,10 +138,13 @@ function ladder(surface: string, dark: boolean): Record<string, string> {
 
 // ---------------------------------------------------------------- palettes
 // Normalized input every palette source is turned into.
-interface Input {
+export interface Input {
   surface: string; text: string; subtext: string; primary: string;
   red: string; brightRed: string; orange?: string; yellow: string; green: string;
   cyan: string; brightCyan: string; blue: string; brightBlue: string; magenta: string; brightMagenta: string;
+  // Noctalia's surface roles (docs/design-system.md); absent for the Omarchy
+  // theme, which only has a background color.
+  roles?: { lowest: string; low: string; container: string; high: string; highest: string; outlineVariant: string; outline: string };
 }
 const NAMES = ["rosewater", "flamingo", "pink", "mauve", "red", "maroon", "peach", "yellow", "green", "teal",
   "sky", "sapphire", "blue", "lavender", "text", "subtext1", "subtext0", "overlay2", "overlay1", "overlay0",
@@ -177,17 +180,35 @@ function hueSlot(candidate: string | undefined, stock: string, primaryHue: numbe
   return fromOklch([sL, sC, sH + Math.sign(d) * Math.min(Math.abs(d) * 0.5, 15)]);
 }
 
-function toCatppuccin(p: Input): Palette {
-  const dark = isDark(p.surface);
-  const l = ladder(p.surface, dark);
-  const stock = stockPalette(dark ? "mocha" : "latte");
-  const ph = toOklch(p.primary)[2];
-  const hue = (name: keyof Palette, c?: string) => hueSlot(c, stock[name], ph);
+// Surfaces on the Noctalia profile: the design system's roles, so a site's
+// sidebar (mantle) is the same color as Luciole's and GTK's sidebar.
+function roleSurfaces(p: Input, r: NonNullable<Input["roles"]>) {
+  return {
+    base: p.surface, mantle: r.low, crust: r.lowest,
+    surface0: r.container, surface1: r.high, surface2: r.highest,
+    overlay0: r.outlineVariant, overlay1: r.outline,
+    overlay2: mix(r.outline, p.subtext, 0.5), subtext0: mix(r.outline, p.subtext, 0.75),
+  };
+}
+
+// Omarchy themes only give a background: surfaces are derived from it.
+function derivedSurfaces(p: Input) {
+  const l = ladder(p.surface, isDark(p.surface));
   return {
     base: p.surface, mantle: l.mantle, crust: l.crust,
     surface0: l.layer1, surface1: l.layer2, surface2: l.layer3,
     overlay0: l.layer4, overlay1: l.layer5,
     overlay2: mix(l.layer5, p.subtext, 0.35), subtext0: mix(l.layer5, p.subtext, 0.7),
+  };
+}
+
+export function toCatppuccin(p: Input): Palette {
+  const dark = isDark(p.surface);
+  const stock = stockPalette(dark ? "mocha" : "latte");
+  const ph = toOklch(p.primary)[2];
+  const hue = (name: keyof Palette, c?: string) => hueSlot(c, stock[name], ph);
+  return {
+    ...(p.roles ? roleSurfaces(p, p.roles) : derivedSurfaces(p)),
     subtext1: p.subtext, text: p.text,
     mauve: p.primary, // every style's accent
     red: hue("red", p.red), maroon: hue("maroon", p.brightRed), peach: hue("peach", p.orange),
@@ -198,13 +219,18 @@ function toCatppuccin(p: Input): Palette {
   };
 }
 
-function noctaliaInput(file: string): Input {
+export function noctaliaInput(file: string): Input {
   const c = JSON.parse(Deno.readTextFileSync(file));
   return {
     surface: c.surface, text: c.on_surface, subtext: c.on_surface_variant, primary: c.primary,
     red: c.red, brightRed: c.bright_red, yellow: c.yellow, green: c.green,
     cyan: c.cyan, brightCyan: c.bright_cyan, blue: c.blue, brightBlue: c.bright_blue,
     magenta: c.magenta, brightMagenta: c.bright_magenta,
+    roles: {
+      lowest: c.surface_container_lowest, low: c.surface_container_low, container: c.surface_container,
+      high: c.surface_container_high, highest: c.surface_container_highest,
+      outlineVariant: c.outline_variant, outline: c.outline,
+    },
   };
 }
 
@@ -563,9 +589,11 @@ function lock() {
   return f;
 }
 
-const [cmd = "build", ...rest] = Deno.args;
-const held = lock();
-if (cmd === "update") await update();
-else if (cmd === "build") await build(rest);
-else await build(Deno.args);
-held.close();
+if (import.meta.main) {
+  const [cmd = "build", ...rest] = Deno.args;
+  const held = lock();
+  if (cmd === "update") await update();
+  else if (cmd === "build") await build(rest);
+  else await build(Deno.args);
+  held.close();
+}
