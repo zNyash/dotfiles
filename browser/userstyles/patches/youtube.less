@@ -1,0 +1,18 @@
+// YouTube moved its page backgrounds to obfuscated variables
+// (ytd-app { background: var(--t3e41d7b17b187f69) }), which upstream doesn't
+// cover yet: https://github.com/catppuccin/userstyles/pull/2341
+// Drop this file once that is merged and `build.ts update` has fetched it.
+@-moz-document domain("youtube.com") {
+  html[dark] {
+    ytd-app,
+    #contentContainer.tp-yt-app-drawer,
+    ytd-mini-guide-renderer,
+    #guide-content,
+    ytd-browse,
+    ytd-search,
+    ytd-watch-flexy,
+    #frosted-glass {
+      background: @base !important;
+    }
+  }
+}
