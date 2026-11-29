@@ -3,9 +3,9 @@
 -- Omarchy's bootstrap keeps path setup out of this user config.
 dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/bootstrap.lua")
 
--- Disable all Omarchy default bindings, or only those for preinstalled apps:
--- omarchy_default_bindings = false
--- omarchy_preinstalled_bindings = false
+-- Omarchy default bindings are off: every key is defined in user/ (see
+-- user/bindings/mod.lua for the keybinding guideline).
+omarchy_default_bindings = false
 
 -- Load Omarchy defaults.
 require("default.hypr.omarchy")

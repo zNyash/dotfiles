@@ -8,7 +8,7 @@ hl.config({
 
 hl.config({
   decoration = {
-    -- rounding = 8,
+    rounding = 0, -- square corners, always
 
     dim_inactive = true,
     dim_strength = 0.15,

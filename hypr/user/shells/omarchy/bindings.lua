@@ -1,4 +1,24 @@
--- Omarchy-shell keybindings.
+-- Omarchy-shell keybindings: same keys as shells/noctalia/bindings.lua,
+-- Omarchy shell backends (menus, OSD, IPC).
 
--- Alt-Tab switcher (vbrosseau.alttab Omarchy shell plugin).
+o.bind("SUPER + R", "Launcher", { menu = "root" })
+o.bind("SUPER + CTRL + L", "Lock", "omarchy-system-lock")
+o.bind("SUPER + SHIFT + SLASH", "Keybindings", "omarchy-menu-keybindings")
+
+-- Alt-Tab switcher (vbrosseau.alttab Omarchy shell plugin):
+-- SUPER/ALT + TAB, with SHIFT for reverse.
 dofile(os.getenv("HOME") .. "/.config/omarchy/plugins/vbrosseau.alttab/omarchy-plugin/alttab-bindings.lua")
+
+-- Volume with the Omarchy OSD (same commands as Omarchy's media.lua).
+o.bind("XF86AudioRaiseVolume", "Volume up", { audio = "raise" }, { locked = true, repeating = true })
+o.bind("XF86AudioLowerVolume", "Volume down", { audio = "lower" }, { locked = true, repeating = true })
+o.bind("ALT + XF86AudioRaiseVolume", "Volume up (fine)", "omarchy-audio-output-volume +1", { locked = true, repeating = true })
+o.bind("ALT + XF86AudioLowerVolume", "Volume down (fine)", "omarchy-audio-output-volume -1", { locked = true, repeating = true })
+o.bind("XF86AudioMute", "Mute", { audio = "mute-toggle" }, { locked = true })
+o.bind("XF86AudioMicMute", "Mute microphone", "omarchy-audio-input-mute", { locked = true })
+
+-- Media through the Omarchy shell.
+o.bind("XF86AudioPlay", "Play/pause", { ipc = "media.playPause" }, { locked = true })
+o.bind("XF86AudioPause", "Pause", { ipc = "media.playPause" }, { locked = true })
+o.bind("XF86AudioNext", "Next track", { ipc = "media.next" }, { locked = true })
+o.bind("XF86AudioPrev", "Previous track", { ipc = "media.previous" }, { locked = true })
