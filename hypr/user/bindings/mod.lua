@@ -1,6 +1,20 @@
--- Keybindings shared by every shell profile.
+-- Keybindings shared by every shell profile. Omarchy's default bindings are
+-- off (hyprland.lua), so every key that exists is defined in these files or
+-- in shells/<profile>/bindings.lua.
+--
+-- Keybinding guideline
+--   SUPER            do the main thing: core actions, main apps by first letter
+--   SUPER+SHIFT      same key, alternate or bigger version
+--   SUPER+ALT        window placement and precision
+--   SUPER+CTRL       system and tools
+--   SUPER+SHIFT+ALT  web apps and terminal apps by first letter
+--   HJKL are for directions only. Use key names (1, minus), not code:N, so
+--   tests/check-keymap.sh can verify them. Add new keys to tests/keymap.*.txt.
 require("hypr.user.lib.utils").load("hypr.user.bindings", {
-  "tiling",
   "apps",
+  "windows",
+  "workspaces",
+  "capture",
+  "transparency",
   "display",
 })
