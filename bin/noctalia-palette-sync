@@ -4,8 +4,8 @@
 #
 # 1. Generates the palette from the wallpaper and saves it as the custom palette
 #    "wallpaper-layer-a"/"-b". Dark variant: surfaces come from the layer ladder
-#    (bin/layer-ladder, the same one the GTK look uses) on the wallpaper
-#    primary's hue: surface = ladder surface, surfaceVariant = layer2,
+#    (bin/layer-ladder, the same one the GTK look uses) anchored on the
+#    wallpaper scheme's surface: surfaceVariant = layer2,
 #    hover = layer3 (hover of layer2), terminal background = surface.
 #    Light variant: hover = the color an 8% on_surface state layer gives over
 #    surface, as a solid color (Noctalia ignores alpha in hover).
@@ -36,7 +36,7 @@ tmp=$(mktemp "$palette_dir/.$name.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
 
 generated=$(noctalia theme "$image" --both --scheme "$scheme" 2>/dev/null)
-ladder=$("$d/layer-ladder" --json "$(jq -r .dark.primary <<<"$generated")")
+ladder=$("$d/layer-ladder" --json "$(jq -r .dark.surface <<<"$generated")")
 jq --argjson p "$layer" --argjson L "$ladder" <<<"$generated" '
   def hex2: ("0123456789abcdef" | explode) as $d
     | ascii_downcase | explode | map(. as $c | $d | index($c)) | .[0] * 16 + .[1];

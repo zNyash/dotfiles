@@ -37,11 +37,11 @@ not_logged() { ! grep -qF -- "$1" "$log"; }
 
 setup
 "$sync"
-# Dark surfaces: layer ladder on the primary's hue (#c8c0f3 -> bin/layer-ladder).
-check dark_surface_is_ladder_surface [ "$(pal .dark.mSurface)" = "#0f0e17" ]
-check dark_surface_variant_is_layer2 [ "$(pal .dark.mSurfaceVariant)" = "#242231" ]
-check dark_hover_is_layer3 [ "$(pal .dark.mHover)" = "#333044" ]
-check dark_terminal_background_is_surface [ "$(pal .dark.terminal.background)" = "#0f0e17" ]
+# Dark surfaces: layer ladder anchored on the scheme's surface (#141316 -> bin/layer-ladder).
+check dark_surface_kept [ "$(pal .dark.mSurface)" = "#141316" ]
+check dark_surface_variant_is_layer2 [ "$(pal .dark.mSurfaceVariant)" = "#29282d" ]
+check dark_hover_is_layer3 [ "$(pal .dark.mHover)" = "#39363d" ]
+check dark_terminal_background_is_surface [ "$(pal .dark.terminal.background)" = "#141316" ]
 check light_hover_blends_over_light_surface [ "$(pal .light.mHover)" = "#fbf6fb" ]
 check on_hover_is_on_surface [ "$(pal .dark.mOnHover)" = "#e5e1e5" ]
 check maps_roles [ "$(pal .dark.mPrimary)" = "#c8c0f3" ]

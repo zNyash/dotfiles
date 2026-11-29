@@ -19,6 +19,7 @@ setup() {
 # comment line
 primary=#CBA6F7
 on_primary=#1e1e2e
+surface=#1e1e2e
 on_surface=#cdd6f4
 on_surface_variant=#a6adc8
 error=#f38ba8
@@ -37,12 +38,13 @@ has() { grep -qF -- "$2" "$1"; }
 lacks() { ! grep -qF -- "$2" "$1"; }
 step() { "$ladder" "$1" | sed -n "s/^$2=//p"; }
 
-# Ladder: BR Skins Hub steps on the input hue (mauve #cba6f7 is OKLCH hue ~305).
-check ladder_has_seven_steps [ "$("$ladder" '#cba6f7' | wc -l)" -eq 7 ]
-check ladder_surface_mauve [ "$(step '#cba6f7' surface)" = "#110d16" ]
-check ladder_layer3_mauve [ "$(step '#cba6f7' layer3)" = "#372e41" ]
-check ladder_grey_is_neutral [ "$(step '#808080' layer2)" = "#242424" ]
-check ladder_json [ "$("$ladder" --json '#cba6f7' | jq -r .crust)" = "#070509" ]
+# Ladder: design lightness offsets around the given surface (Catppuccin base #1e1e2e).
+check ladder_has_seven_steps [ "$("$ladder" '#1e1e2e' | wc -l)" -eq 7 ]
+check ladder_surface_is_input [ "$(step '#1E1E2E' surface)" = "#1e1e2e" ]
+check ladder_layer1_catppuccin [ "$(step '#1e1e2e' layer1)" = "#27273b" ]
+check ladder_layer3_catppuccin [ "$(step '#1e1e2e' layer3)" = "#42425f" ]
+check ladder_grey_is_neutral [ "$(step '#808080' layer2)" = "#9b9b9b" ]
+check ladder_json [ "$("$ladder" --json '#1e1e2e' | jq -r .crust)" = "#13131f" ]
 "$ladder" nothex >/dev/null 2>&1; rc=$?
 check ladder_rejects_bad_color [ "$rc" -eq 2 ]
 
@@ -50,19 +52,21 @@ setup
 "$build"
 g3="$tmp/built/gtk-3.0.css" g4="$tmp/built/gtk-4.0.css"
 check builds_both [ -s "$g3" -a -s "$g4" ]
-check window_is_surface has "$g4" "@define-color window_bg_color #110d16;"
-check view_is_layer1 has "$g4" "@define-color view_bg_color #1b1621;"
-check headerbar_is_crust has "$g4" "@define-color headerbar_bg_color #070509;"
-check sidebar_is_crust has "$g3" "@define-color sidebar_bg_color #070509;"
-check popover_is_layer2 has "$g3" "@define-color popover_bg_color #27212f;"
+check window_is_surface has "$g4" "@define-color window_bg_color #1e1e2e;"
+check view_is_layer1 has "$g4" "@define-color view_bg_color #27273b;"
+check headerbar_is_crust has "$g4" "@define-color headerbar_bg_color #13131f;"
+check sidebar_is_crust has "$g3" "@define-color sidebar_bg_color #13131f;"
+check popover_is_layer2 has "$g3" "@define-color popover_bg_color #33334b;"
 check accent_is_primary_lowercased has "$g4" "@define-color accent_bg_color #cba6f7;"
 check accent_fg_is_on_primary has "$g4" "@define-color accent_fg_color #1e1e2e;"
 check text_is_on_surface has "$g3" "@define-color window_fg_color #cdd6f4;"
 check gtk4_square_corners has "$g4" "* { border-radius: 0; }"
 check gtk3_square_corners has "$g3" "* { border-radius: 0; -gtk-outline-radius: 0; }"
 check selected_row_is_layer3 has "$g4" "row:selected, listview > row:selected, gridview > child:selected,"
-check notebook_pages_are_surface has "$g3" "notebook > stack:not(:only-child) { background-color: #110d16; }"
-check eto_control_probe_is_hairline has "$g3" "widget { background-color: #594c68; }"
+check notebook_pages_are_surface has "$g3" "notebook > stack:not(:only-child) { background-color: #1e1e2e; }"
+check eto_control_probe_is_hairline has "$g3" "widget { background-color: #62628b; }"
+check no_splitter_bar has "$g3" "paned > separator, paned > separator.wide {"
+check no_tab_header_line has "$g4" "notebook > header { border-color: transparent; box-shadow: none; }"
 check gtk3_uses_mix_not_color_mix lacks "$g3" "color-mix("
 check no_leftover_tmp [ -z "$(ls -A "$tmp/built" | grep -v '^gtk-[34].0.css$')" ]
 teardown

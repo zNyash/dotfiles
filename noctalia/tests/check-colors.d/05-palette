@@ -8,9 +8,8 @@ t() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fails=1; fi; }
 t apps_colors_generated '[[ $(sed -n "s/^primary=//p" "$env") =~ ^#[0-9a-fA-F]{6}$ ]]'
 if [[ $scheme == "custom wallpaper-layer-"* ]]; then
   pal="$HOME/.config/noctalia/palettes/${scheme#custom }.json"
-  ladder=$("$(dirname "$0")/../../../bin/layer-ladder" "$(jq -r ".dark.mPrimary" "$pal")")
+  ladder=$("$(dirname "$0")/../../../bin/layer-ladder" "$(jq -r ".dark.mSurface" "$pal")")
   step() { sed -n "s/^$1=//p" <<<"$ladder"; }
-  t surface_is_ladder_surface '[[ $(jq -r ".dark.mSurface" "$pal") == "$(step surface)" ]]'
   t surface_variant_is_layer2 '[[ $(jq -r ".dark.mSurfaceVariant" "$pal") == "$(step layer2)" ]]'
   t hover_is_layer3 '[[ $(jq -r ".dark.mHover" "$pal") == "$(step layer3)" ]]'
   t apps_share_palette_surface '[[ $(sed -n "s/^surface=//p" "$env") == "$(jq -r ".dark.mSurface" "$pal")" ]]'

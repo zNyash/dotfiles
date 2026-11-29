@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
-"""Layer ladder (BR Skins Hub elevation) from one color's hue.
+"""Layer ladder (BR Skins Hub elevation) anchored on a palette's surface.
 
-    layer-ladder '#cba6f7'          -> crust=#...  surface=#...  layer1..layer5=#...
-    layer-ladder --json '#cba6f7'   -> {"crust": "#...", ...}
+    layer-ladder '#1e1e2e'          -> crust=#...  surface=#...  layer1..layer5=#...
+    layer-ladder --json '#1e1e2e'   -> {"crust": "#...", ...}
 
-Seven backgrounds on the color's OKLCH hue: lightness 12/17/21/26/32/38/44 %,
-chroma = L x 0.0011. Elevation, not borders: hover steps up one layer,
-selected two; layer5 is for hairlines only. A grey input (chroma < 0.02)
-gives a neutral grey ladder.
+Seven backgrounds on the surface color's OKLCH hue, the surface step being the
+given color itself and the others at the design's lightness offsets from it
+(crust -5, layer1 +4, layer2 +9, layer3 +15, layer4 +21, layer5 +27 points).
+Chroma stays proportional to lightness (as in the design, C = L x k) with k
+taken from the surface itself, capped at twice the design's 0.0011. Elevation,
+not borders: hover steps up one layer, selected two; layer5 is for hairlines.
 """
 import json
 import math
 import sys
 
-STEPS = [("crust", 12), ("surface", 17), ("layer1", 21), ("layer2", 26),
-         ("layer3", 32), ("layer4", 38), ("layer5", 44)]
-CHROMA_PER_L = 0.0011
+STEPS = [("crust", -5), ("surface", 0), ("layer1", 4), ("layer2", 9),
+         ("layer3", 15), ("layer4", 21), ("layer5", 27)]
+MAX_CHROMA_PER_L = 0.0022  # per lightness percent; the design uses 0.0011
 
 
 def to_linear(c):
@@ -53,9 +55,14 @@ def ladder(color):
     h = color.strip().lstrip("#").lower()
     if len(h) != 6 or any(ch not in "0123456789abcdef" for ch in h):
         raise ValueError(f"not a #rrggbb color: {color}")
-    _, chroma, hue = hex_to_oklch(h)
-    scale = CHROMA_PER_L if chroma >= 0.02 else 0.0
-    return {name: oklch_to_hex(lp / 100, lp * scale, hue) for name, lp in STEPS}
+    lightness, chroma, hue = hex_to_oklch(h)
+    base = lightness * 100
+    per_l = min(chroma / base, MAX_CHROMA_PER_L) if base > 0 else 0.0
+    out = {}
+    for name, offset in STEPS:
+        lp = min(max(base + offset, 0.0), 100.0)
+        out[name] = "#" + h if offset == 0 else oklch_to_hex(lp / 100, lp * per_l, hue)
+    return out
 
 
 def main(argv):
