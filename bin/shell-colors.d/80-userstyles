@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Browser userstyles (browser/userstyles): rebuild the CSS in the profile's colors.
+exec "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../browser/userstyles/rebuild" "$1"

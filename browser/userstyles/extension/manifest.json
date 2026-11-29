@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Shell userstyles",
+  "version": "1.2.0",
+  "description": "Catppuccin userstyles in the active shell's colors. CSS is built by ../build.ts into dist/.",
+  "permissions": ["scripting", "webNavigation"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["dist/*"], "matches": ["http://*/*", "https://*/*"] }
+  ]
+}

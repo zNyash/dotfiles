@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Omarchy theme-set hook: on the Omarchy profile, browser userstyles follow the
+# new theme. (On Noctalia, zz-noctalia-guard re-applies Noctalia's colors.)
+[[ $(shell-profile 2>/dev/null) == omarchy ]] || exit 0
+exec ~/.config/dotfiles/browser/userstyles/rebuild omarchy
