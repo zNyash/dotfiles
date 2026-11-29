@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Running Neovim instances re-pick their colorscheme for the active profile
+# (nvim/lua/config/shell_colorscheme.lua). New instances pick it at startup.
+for sock in "${XDG_RUNTIME_DIR:-/run/user/$UID}"/nvim.*; do
+  [[ -S $sock ]] || continue
+  timeout 2 nvim --server "$sock" --remote-send '<C-\><C-n>:lua pcall(function() require("config.shell_colorscheme").apply() end)<CR>' >/dev/null 2>&1
+done
+exit 0
