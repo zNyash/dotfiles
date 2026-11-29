@@ -13,7 +13,7 @@ relaunch_delay=${SHELL_SWITCH_RELAUNCH_DELAY:-1}
 
 read_profile() {
   local word
-  word=$(tr -d '[:space:]' <"$profile_file" 2>/dev/null)
+  word=$(tr -d '[:space:]' 2>/dev/null <"$profile_file")
   [[ $word == noctalia ]] && echo noctalia || echo omarchy
 }
 

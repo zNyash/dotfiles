@@ -79,8 +79,10 @@ switch="$repo/bin/shell-switch"
 
 # --- wrapper ---
 setup
-"$wrapper" --x
+"$wrapper" --x 2>"$tmp/stderr"
 check wrapper_execs_omarchy_by_default logged "real-launcher --x"
+check wrapper_quiet_when_profile_missing [ ! -s "$tmp/stderr" ]
+check shell_profile_quiet_when_missing [ -z "$(PATH="$repo/bin:$PATH" shell-profile 2>&1 >/dev/null)" ]
 teardown
 
 setup
