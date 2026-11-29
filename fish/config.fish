@@ -22,6 +22,8 @@ function y
     command rm -f -- "$tmp"
 end
 
+export QT_QPA_PLATFORMTHEME=qt6ct
+
 # Aliases
 # Pipewire
 alias pw-config='nvim ~/.config/pipewire/pipewire-pulse.conf'
@@ -34,6 +36,8 @@ alias hypr-config='nvim ~/.config/hypr'
 alias omarchy-hypr-config='nvim /usr/share/omarchy/default/hypr/'
 alias ls="eza --icons -l"
 alias lsa="eza --icons -a"
+alias rsync='rsync --progress'
+alias homesv='ssh nyash@192.168.15.40'
 
 # pnpm
 set -gx PNPM_HOME "/home/nyash/.local/share/pnpm"
