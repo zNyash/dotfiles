@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Rebuild the userstyles CSS for a palette source, in the background.
+# Rebuild the userstyles CSS and the Discord theme (discord/build.ts) for a
+# palette source, in the background.
 #   rebuild noctalia   Noctalia's active palette (its userstyles template output)
 #   rebuild omarchy    the current Omarchy theme (colors.toml)
 #   rebuild stock      Catppuccin's own colors
@@ -18,8 +19,9 @@ cache=${XDG_CACHE_HOME:-$HOME/.cache}/userstyles
 # One build at a time; a newer request waits for the running one, then wins.
 (
   flock 9
-  [[ -f $cache/v1.less ]] || deno run -A "$d/build.ts" update
+  [[ -f $cache/lib/std/v1.less ]] || deno run -A "$d/build.ts" update
   deno run -A "$d/build.ts" build "${args[@]}"
+  deno run -A "$d/../../discord/build.ts" build "${args[@]}"
 ) 9>"$state/userstyles-build.lock" >"$state/userstyles-build.log" 2>&1 &
 disown
 exit 0
