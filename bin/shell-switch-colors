@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Re-apply app colors for a shell profile. Filled in by the color tasks.
+#   shell-switch-colors <omarchy|noctalia>
+exit 0
