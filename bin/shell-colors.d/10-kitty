@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# kitty.conf includes ~/.config/kitty/current-colors.conf; point it at the
+# profile's colors and make running kitty windows reload.
+dir="$HOME/.config/kitty"
+case $1 in
+  noctalia) target="$dir/themes/noctalia.conf" ;;
+  *) target="$HOME/.local/state/omarchy/current/theme/kitty.conf" ;;
+esac
+ln -sfn "$target" "$dir/current-colors.conf"
+pkill -USR1 -x kitty || true
