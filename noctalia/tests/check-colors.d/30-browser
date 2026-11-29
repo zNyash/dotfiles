@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Helium/Chromium: browser theme color policy equals Noctalia's surface color.
+env="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/colors.env"
+surface=$(sed -n 's/^surface=#\{0,1\}//p' "$env" 2>/dev/null)
+policy=$(grep -oE '"BrowserThemeColor": *"#[0-9a-fA-F]{6}"' /etc/chromium/policies/managed/color.json 2>/dev/null | grep -oE '[0-9a-fA-F]{6}')
+if [[ -n $surface && ${policy,,} == "${surface,,}" ]]; then echo "ok   browser_color_is_noctalia_surface"; exit 0; fi
+echo "FAIL browser_color_is_noctalia_surface (surface=$surface policy=$policy)"; exit 1

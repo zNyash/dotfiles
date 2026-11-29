@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# btop.conf uses color_theme = "current"; point current.theme at the profile's theme.
+dir="$HOME/.config/btop/themes"
+case $1 in
+  noctalia) target="$dir/noctalia.theme" ;;
+  *) target="$HOME/.local/state/omarchy/current/theme/btop.theme" ;;
+esac
+mkdir -p "$dir"
+ln -sfn "$target" "$dir/current.theme"
+pkill -USR2 -x btop || true

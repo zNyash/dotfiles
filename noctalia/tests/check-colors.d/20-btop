@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# btop: Noctalia theme generated and selected.
+t="$HOME/.config/btop/themes/noctalia.theme"
+fails=0
+if grep -q 'theme\[main_bg\]="#' "$t" 2>/dev/null; then echo "ok   btop_theme_generated"; else echo "FAIL btop_theme_generated"; fails=1; fi
+if [[ $(readlink -f "$HOME/.config/btop/themes/current.theme") == "$(readlink -f "$t")" ]]; then echo "ok   btop_uses_noctalia_theme"; else echo "FAIL btop_uses_noctalia_theme"; fails=1; fi
+exit $fails

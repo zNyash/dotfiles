@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# VS Code: Noctalia theme extension present and selected.
+ext="$HOME/.vscode/extensions/local.noctalia-theme"
+fails=0
+if jq -e '.colors["editor.background"] | test("^#")' "$ext/themes/noctalia-color-theme.json" >/dev/null 2>&1; then echo "ok   vscode_theme_generated"; else echo "FAIL vscode_theme_generated"; fails=1; fi
+if jq -e 'any(.[]; .identifier.id == "local.noctalia-theme")' "$HOME/.vscode/extensions/extensions.json" >/dev/null 2>&1; then echo "ok   vscode_extension_registered"; else echo "FAIL vscode_extension_registered"; fails=1; fi
+if grep -qE '"workbench.colorTheme"[[:space:]]*:[[:space:]]*"Noctalia"' "$HOME/.config/Code/User/settings.json"; then echo "ok   vscode_uses_noctalia_theme"; else echo "FAIL vscode_uses_noctalia_theme"; fails=1; fi
+exit $fails

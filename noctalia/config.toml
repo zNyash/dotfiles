@@ -53,3 +53,20 @@ post_hook = "pkill -USR1 -x kitty || true"
 input_path = "/usr/share/noctalia/assets/templates/hyprland/hyprland.lua"
 output_path = "~/.local/state/noctalia/hyprland-colors.lua"
 post_hook = "hyprctl reload"
+
+[theme.templates.user.btop]
+input_path = "/usr/share/noctalia/assets/templates/btop/btop.theme"
+output_path = "~/.config/btop/themes/noctalia.theme"
+post_hook = "pkill -USR2 -x btop || true"
+
+# Key colors for scripts (browser theme color).
+[theme.templates.user.colors]
+input_path = "~/.config/noctalia/templates/colors.env"
+output_path = "~/.local/state/noctalia/colors.env"
+post_hook = "bash ~/.config/dotfiles/bin/shell-colors.d/30-browser noctalia"
+
+# VS Code: written straight into the local "Noctalia" theme extension
+# (its package.json sets _watch, so open windows update live).
+[theme.templates.user.vscode]
+input_path = "~/.config/noctalia/templates/vscode-theme.json"
+output_path = "~/.vscode/extensions/local.noctalia-theme/themes/noctalia-color-theme.json"
