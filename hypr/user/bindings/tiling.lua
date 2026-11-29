@@ -5,6 +5,9 @@ for workspace = 1, 10 do
 	local key = "code:" .. (workspace + 9)
 	local ws = tostring(workspace)
 
+	-- Omarchy also moves windows with SUPER + SHIFT + number; SUPER + ALT does it here.
+	hl.unbind("SUPER + SHIFT + " .. key)
+
 	o.bind(
 		"SUPER + " .. key,
 		"Switch to workspace " .. workspace,
@@ -13,7 +16,8 @@ for workspace = 1, 10 do
 		})
 	)
 
-	o.bind(
+	-- replace: Omarchy's "Switch to group window 1-5" sits on these same keys.
+	utils.replace(
 		"SUPER + ALT + " .. key,
 		"Move window to workspace " .. workspace,
 		hl.dsp.window.move({
@@ -33,6 +37,7 @@ end
 
 -- Window actions
 utils.replace("SUPER + W", "Close window", hl.dsp.window.close())
+hl.unbind("SUPER + Q") -- duplicate of SUPER + W
 utils.replace("SUPER + SHIFT + P", "Pin window", hl.dsp.window.pin())
 utils.replace("SUPER + F", "Maximized", hl.dsp.window.fullscreen({ mode = "maximized" }))
 utils.replace(
