@@ -12,7 +12,8 @@ local modules = {
 
   -- Appearance
   "appearance.looknfeel",
-  "appearance.tearing",
+  "appearance.vrr",
+  -- "appearance.tearing",
 
   -- Keybindings
   "bindings.tiling",
@@ -22,6 +23,7 @@ local modules = {
   -- Window rules
   "rules.opacity",
   "rules.osu",
+  "rules.osu-offset-suggester",
   "rules.cliamp",
   "rules.discord",
   "rules.obs",
