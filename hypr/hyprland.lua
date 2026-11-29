@@ -13,7 +13,6 @@ require("default.hypr.omarchy")
 -- Personal config. Enable/disable modules in user/entry.lua.
 -- Uses the "hypr." prefix so it resolves to ~/.config/hypr/ and is reloaded
 -- by Omarchy's bootstrap on every config reload.
-require("hypr.bindings")
 require("hypr.user.entry")
 
 -- Toggle config flags dynamically.
