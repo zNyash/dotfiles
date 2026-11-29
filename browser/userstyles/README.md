@@ -43,15 +43,20 @@ The palette fills one Catppuccin flavor slot (Mocha for a dark surface, Latte
 for a light one) and every style is compiled with both its dark and light
 flavor on that slot, so a site looks the same whatever its own theme setting.
 
-| Catppuccin | From |
+| Catppuccin | From (Noctalia role, as in docs/design-system.md) |
 |---|---|
 | base | surface |
-| mantle, crust | layer ladder below the surface (`bin/layer-ladder`) |
-| surface0–2, overlay0–1 | layer ladder layer1–5 (same steps as the GTK look) |
-| overlay2, subtext0 | between layer5 and on_surface_variant |
+| mantle (sidebars) | surface_container_low |
+| crust | surface_container_lowest |
+| surface0, surface1, surface2 | surface_container, surface_container_high, surface_container_highest |
+| overlay0, overlay1 | outline_variant, outline |
+| overlay2, subtext0 | between outline and on_surface_variant |
 | subtext1, text | on_surface_variant, on_surface |
 | mauve (every style's accent) | primary |
 | red, green, yellow, blue, … | the theme's terminal color when it really is that hue (within 40°, not grey); otherwise Catppuccin's, turned up to 15° toward the primary |
+
+On the Omarchy profile the theme's `colors.toml` only has a background, so
+the surfaces (mantle … overlay1) are derived from it by lightness steps instead.
 
 Icon `filter:` chains are solved for the new colors, CSS the styles import
 (code highlighting themes) is inlined, and stock Catppuccin hex values that
