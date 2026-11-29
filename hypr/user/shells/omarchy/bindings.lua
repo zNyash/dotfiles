@@ -2,6 +2,8 @@
 -- Omarchy shell backends (menus, OSD, IPC).
 
 o.bind("SUPER + R", "Launcher", { menu = "root" })
+o.bind("SUPER + N", "Notification center", { ipc = "notifications.showHistory" })
+o.bind("SUPER + CTRL + W", "Wallpaper switcher", { menu = "background" })
 o.bind("SUPER + CTRL + L", "Lock", "omarchy-system-lock")
 o.bind("SUPER + SHIFT + SLASH", "Keybindings", "omarchy-menu-keybindings")
 o.bind("SUPER + CTRL + V", "Clipboard manager", { panel = "omarchy.clipboard" })

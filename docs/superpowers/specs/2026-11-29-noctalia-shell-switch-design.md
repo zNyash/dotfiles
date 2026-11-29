@@ -197,6 +197,9 @@ Per profile (same keys, different backend):
 | `SUPER+R` | Omarchy launcher/menu | Noctalia launcher |
 | `SUPER+TAB`, `ALT+TAB` (+SHIFT reverse) | `vbrosseau.alttab` plugin | Noctalia window switcher |
 | `SUPER+CTRL+L` | Omarchy lock | Noctalia session lock |
+| `SUPER+N` | Omarchy notification history | Noctalia control center, notifications tab |
+| `SUPER+CTRL+W` | Omarchy background switcher | Noctalia wallpaper panel |
+| `SUPER+CTRL+V` | Omarchy clipboard panel | Noctalia clipboard panel |
 | Volume up/down/mute, `ALT`+volume fine steps, mic mute | Omarchy scripts + Omarchy OSD | `noctalia msg` volume commands (Noctalia OSD) |
 | Play/pause/next/prev | Omarchy shell IPC | Noctalia media command or `playerctl` |
 

@@ -1,5 +1,5 @@
 # Shared keymap (both shells). Format: MODS|KEY|description
-# MODS in order SUPER SHIFT CTRL ALT, or - for none. N-M (single digits) expands to a range.
+# MODS space-separated in any order, or - for none. N-M (single digits) expands to a range.
 
 # Apps
 SUPER|RETURN|Terminal
@@ -74,6 +74,10 @@ SUPER SHIFT|S|Screenshot
 SUPER CTRL|C|Color picker
 SUPER CTRL|O|OCR
 SUPER CTRL|V|Clipboard manager
+
+# Shell panels (same keys, backend per profile in shells/<profile>/bindings.lua)
+SUPER|N|Notification center
+SUPER CTRL|W|Wallpaper switcher
 
 # Display
 SUPER SHIFT|F9|60 Hz
