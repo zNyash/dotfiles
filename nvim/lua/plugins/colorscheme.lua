@@ -1,7 +1,4 @@
 return {
-  -- add gruvbox
-  { "ellisonleao/gruvbox.nvim" },
-
   -- Colorscheme follows the desktop shell profile (see config/shell_colorscheme.lua):
   -- Noctalia's wallpaper colors, or catppuccin on the Omarchy shell.
   {
@@ -12,4 +9,7 @@ return {
       end,
     },
   },
+
+  -- LazyVim's default theme; never shown here.
+  { "folke/tokyonight.nvim", enabled = false },
 }
