@@ -72,7 +72,8 @@ SUPER|mouse_up|Previous workspace
 
 # Capture
 -|PRINT|Screenshot
-SUPER SHIFT|S|Screenshot
+SUPER SHIFT|S|Screenshot region (ShareX)
+SUPER SHIFT CTRL|S|Screenshot fullscreen (ShareX)
 SUPER CTRL|C|Color picker
 SUPER CTRL|O|OCR
 SUPER CTRL|V|Clipboard manager
