@@ -41,3 +41,13 @@ deno run -A discord/build.ts build --palette ~/.local/state/noctalia/userstyles-
 Only the dark half is themed from the palette; the light half stays Latte.
 
 Test: `deno test -A discord/build_test.ts` (after `update`).
+
+## Sunbird (Discord Phoenix)
+
+`discord/sunbird-theme` writes the same palette as a theme for Sunbird's
+**desktop-themes** plugin: `~/.local/share/discord-phoenix/sunbird/themes/noctalia.theme.css`.
+Phoenix is native, so only the plugin's eight variables apply (backgrounds,
+accent, text, muted text, borders), with the mapping above plus popouts
+`surface_container_high` and borders `outline_variant`. `rebuild` runs it right
+after the Vencord theme. Select it once: Sunbird → Settings → Plugins → reload,
+then desktop-themes → **noctalia**.

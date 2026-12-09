@@ -1,4 +1,4 @@
--- Applications and web apps. (SUPER + D for Discord lives in rules/discord.lua.)
+-- Applications and web apps. (SUPER + D for Sunbird lives in rules/discord.lua.)
 o.bind("SUPER + RETURN", "Terminal", o.launch_terminal())
 o.bind("SUPER + SHIFT + RETURN", "Browser", { omarchy = "browser" })
 
