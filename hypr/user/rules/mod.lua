@@ -7,4 +7,5 @@ require("hypr.user.lib.utils").load("hypr.user.rules", {
   "discord",
   "obs",
   "luciole",
+  "sharex",
 })
