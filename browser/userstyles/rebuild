@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Rebuild the userstyles CSS and the Discord theme (discord/build.ts) for a
-# palette source, in the background.
+# Rebuild the userstyles CSS, the Discord theme (discord/build.ts) and the
+# Sunbird theme (discord/sunbird-theme) for a palette source, in the background.
 #   rebuild noctalia   Noctalia's active palette (its userstyles template output)
 #   rebuild omarchy    the current Omarchy theme (colors.toml)
 #   rebuild stock      Catppuccin's own colors
@@ -22,6 +22,7 @@ cache=${XDG_CACHE_HOME:-$HOME/.cache}/userstyles
   [[ -f $cache/lib/std/v1.less ]] || deno run -A "$d/build.ts" update
   deno run -A "$d/build.ts" build "${args[@]}"
   deno run -A "$d/../../discord/build.ts" build "${args[@]}"
+  python3 -I "$d/../../discord/sunbird-theme" "${args[@]}"
 ) 9>"$state/userstyles-build.lock" >"$state/userstyles-build.log" 2>&1 &
 disown
 exit 0

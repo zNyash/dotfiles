@@ -20,14 +20,12 @@ hl.window_rule({
   workspace = DISCORD_WS .. " silent",
 })
 
--- SUPER + D:
---   Discord window open        -> toggle the Discord workspace
---   running, closed to tray    -> relaunch plain `discord`; Chromium's singleton
---                                 hands off to the running (bypassed) instance and
---                                 its window comes back, no second copy starts
---   not running                -> start it through the GoLiveBypass tunnel
--- The bypass helper deletes Discord's singleton lock, so it must only run when
--- no Discord process exists; the check is on the process, not on windows.
+-- SUPER + D (Sunbird / Discord Phoenix):
+--   Discord window open  -> toggle the Discord workspace
+--   otherwise            -> launch Sunbird through the GoLiveBypass tunnel
+-- Phoenix (class com.discord.libdiscord) matches the rule above. When it is
+-- closed to the tray, launching again inside the same discord-vpn netns is
+-- meant to hand off to the running instance (its local port lives there).
 local discord_names = { "discord", "vesktop", "legcord", "armcord", "equibop", "equicord", "webcord", "dorion", "goofcord" }
 
 local function discord_window_open()
@@ -42,24 +40,10 @@ local function discord_window_open()
   return false
 end
 
-local function discord_process_running()
-  local pipe = io.popen("pgrep -x Discord >/dev/null && echo yes")
-  if not pipe then
-    return false
-  end
-  local out = pipe:read("*a") or ""
-  pipe:close()
-  return out:find("yes", 1, true) ~= nil
-end
-
 hl.unbind("SUPER + D")
-o.bind("SUPER + D", "Discord (bypass) / toggle Discord workspace", require("hypr.user.lib.utils").runnable("discord", function()
+o.bind("SUPER + D", "Sunbird (bypass) / toggle Discord workspace", require("hypr.user.lib.utils").runnable("discord", function()
   if not discord_window_open() then
-    if discord_process_running() then
-      hl.exec_cmd("discord")
-    else
-      hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/discord-bypass")
-    end
+    hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/sunbird-bypass")
   end
   hl.dispatch(hl.dsp.workspace.toggle_special("discord"))
 end))

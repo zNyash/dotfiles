@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Sunbird (Discord Phoenix) theme for the desktop-themes plugin, in the shell's colors.
+
+  sunbird-theme --palette FILE   Noctalia's userstyles palette JSON (its roles)
+  sunbird-theme --omarchy        the current Omarchy theme (colors.toml)
+  sunbird-theme --stock          remove the generated theme
+
+Same mapping as discord/build.ts and docs/design-system.md: chat `surface`,
+channel list `surface_container_low`, server list `surface_container_lowest`,
+popouts `surface_container_high`, accent `primary`, lines `outline_variant`,
+unselected icons and channel names `on_surface_variant`, hover/selected
+text `on_surface` on `surface_container_high`/`_highest`, secondary buttons the
+same, primary buttons `primary` with `on_primary` text, danger/positive the palette's red/green.
+Writes <phoenix data>/sunbird/themes/noctalia.theme.css atomically. Called by
+browser/userstyles/rebuild after the Vencord theme.
+"""
+import json, os, sys, tomllib
+from pathlib import Path
+
+HOME = Path.home()
+DATA = Path(os.environ.get("LIBDISCORD_DATA_DIR", HOME / ".local/share/discord-phoenix"))
+OUT = DATA / "sunbird/themes/noctalia.theme.css"
+STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state"))
+
+
+def rgb(h):
+    h = h.lstrip("#")[:6]
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def mix(a, b, t):
+    """t of a, the rest b."""
+    return "#" + "".join(f"{round(x * t + y * (1 - t)):02x}" for x, y in zip(rgb(a), rgb(b)))
+
+
+def luminance(h):
+    r, g, b = (c / 255 for c in rgb(h))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def from_palette(path):
+    p = json.loads(Path(path).read_text())
+    roles = {
+        "bg-tertiary": p["surface_container_lowest"],
+        "bg-secondary": p["surface_container_low"],
+        "bg-primary": p["surface"],
+        "bg-elevated": p["surface_container_high"],
+        "accent-color": p["primary"],
+        "text-normal": p["on_surface"],
+        "text-muted": p["on_surface_variant"],
+        "ui-border-color": p["outline_variant"],
+        # Not one of desktop-themes' eight, but Sunbird reads them from the same
+        # CSS. Unselected channel/sidebar icons are Discord's own grey otherwise.
+        "interactive-normal": p["on_surface_variant"],
+        "interactive-icon-default": p["on_surface_variant"],
+        # Unselected channel rows: the # / speaker icon and the channel name.
+        "channel-icon": p["on_surface_variant"],
+        "channels-default": p["on_surface_variant"],
+        "status-danger": p["red"],
+        "status-positive": p["green"],
+        # Hovered / selected rows: neutral surface shade, on_surface text (never white).
+        "interactive-text-default": p["on_surface_variant"],
+        "interactive-text-hover": p["on_surface"],
+        "interactive-text-active": p["on_surface"],
+        "interactive-icon-hover": p["on_surface"],
+        "interactive-icon-active": p["on_surface"],
+        "background-modifier-hover": p["surface_container_high"],
+        "background-modifier-selected": p["surface_container_highest"],
+    }
+    return add_controls(roles, dict(
+        surface=p["surface"], lowest=p["surface_container_lowest"], container=p["surface_container"],
+        high=p["surface_container_high"], highest=p["surface_container_highest"],
+        text=p["on_surface"], muted=p["on_surface_variant"],
+        primary=p["primary"], on_primary=p.get("on_primary", p["surface"]), red=p["red"],
+        line=p["outline_variant"], line_hover=p["outline"]))
+
+
+def add_controls(roles, c):
+    """Buttons, inputs and scrollbars, which Discord colors with translucent greys
+    and white text by default. Neutral surface shades with on_surface text; accent
+    only on primary buttons and the focused input border; red only on critical ones."""
+    # Buttons sit on popouts/modals (surface_container_high), so their resting fill
+    # is _highest and hover/press step past it toward the text color; starting at
+    # _high made them vanish into the dialog until hovered.
+    above = mix(c["text"], c["highest"], 0.08)
+    pressed = mix(c["text"], c["highest"], 0.14)
+    for state, bg in (("default", c["highest"]), ("hover", above), ("active", pressed)):
+        # Secondary buttons ("+ File...", "Reload All").
+        roles[f"control-secondary-background-{state}"] = bg
+        roles[f"control-secondary-text-{state}"] = c["text"]
+        roles[f"control-secondary-icon-{state}"] = c["text"]
+        # Primary buttons: accent fill.
+        roles[f"control-primary-background-{state}"] = c["primary"]
+        roles[f"control-primary-text-{state}"] = c["on_primary"]
+        roles[f"control-primary-icon-{state}"] = c["on_primary"]
+        # Critical secondary ("Disable Account"): neutral fill, red text.
+        roles[f"control-critical-secondary-background-{state}"] = bg
+        roles[f"control-critical-secondary-text-{state}"] = c["red"]
+        roles[f"control-critical-secondary-icon-{state}"] = c["red"]
+        # Critical primary ("Delete Account"): the palette's red, dark text.
+        roles[f"control-critical-primary-background-{state}"] = c["red"]
+        roles[f"control-critical-primary-text-{state}"] = c["surface"]
+        roles[f"control-critical-primary-icon-{state}"] = c["surface"]
+    # Text inputs and their icons (the search magnifier is --input-icon-default).
+    roles.update({
+        "input-background-default": c["high"],
+        "input-text-default": c["text"],
+        "input-placeholder-text-default": c["muted"],
+        # Chat box placeholder ("Message #geral") and markdown syntax (**, `) while typing.
+        "channel-text-area-placeholder": c["muted"],
+        "textbox-markdown-syntax": c["muted"],
+        "input-icon-default": c["muted"],
+        "input-border-default": c["line"],
+        "input-border-hover": c["line_hover"],
+        "input-border-active": c["primary"],
+        # Scrollbars: outline_variant thumbs on transparent / lowest tracks.
+        "scrollbar-auto-thumb": c["line"],
+        "scrollbar-thin-thumb": c["line"],
+        "scrollbar-auto-scrollbar-color-thumb": c["line"],
+        "scrollbar-auto-scrollbar-color-track": c["lowest"],
+        # Inline code (`code`) and code blocks: a card on the chat surface.
+        "background-code": c["container"],
+        "border-normal": c["line"],
+        "border-subtle": c["line"],
+        "text-code": c["text"],
+        "text-default": c["text"],
+        # Discord's translucent grey overlays (rows, chips, hovers) as solid shades.
+        "interactive-background-hover": c["high"],
+        "interactive-background-active": c["highest"],
+        "interactive-background-selected": c["highest"],
+        "background-mod-subtle": c["container"],
+        "background-mod-normal": c["high"],
+        "background-mod-strong": c["highest"],
+        "background-modifier-active": c["highest"],
+        # Message timestamps ("Yesterday at 10:27 PM"): muted text in the chat.
+        "chat-text-muted": c["muted"],
+        "text-subtle": c["muted"],
+    })
+    return roles
+
+
+def from_omarchy():
+    c = tomllib.loads((STATE / "omarchy/current/theme/colors.toml").read_text())
+    get = lambda *ks, d=None: next((c[k] for k in ks if isinstance(c.get(k), str)), d)
+    bg = get("background", "bg")
+    fg = get("foreground", "fg")
+    roles = {
+        "bg-tertiary": get("darker_background", "darker_bg", d=mix("#000000", bg, 0.25)),
+        "bg-secondary": get("dark_background", "dark_bg", d=mix("#000000", bg, 0.12)),
+        "bg-primary": bg,
+        "bg-elevated": get("lighter_background", "lighter_bg", d=mix(fg, bg, 0.12)),
+        "accent-color": get("accent", "blue"),
+        "text-normal": fg,
+        "text-muted": get("light_foreground", "light_fg", d=mix(fg, bg, 0.7)),
+        "ui-border-color": get("selection", "selection_background", d=mix(fg, bg, 0.2)),
+    }
+    for k in ("interactive-normal", "interactive-icon-default", "channel-icon", "channels-default"):
+        roles[k] = roles["text-muted"]
+    roles["status-danger"] = get("red", d="#ed4245")
+    roles["status-positive"] = get("green", d="#3ba55c")
+    roles["interactive-text-default"] = roles["text-muted"]
+    for k in ("interactive-text-hover", "interactive-text-active", "interactive-icon-hover", "interactive-icon-active"):
+        roles[k] = fg
+    roles["background-modifier-hover"] = roles["bg-elevated"]
+    roles["background-modifier-selected"] = get("selection", "selection_background", d=mix(fg, bg, 0.2))
+    return add_controls(roles, dict(
+        surface=bg, lowest=roles["bg-tertiary"], container=roles["bg-secondary"],
+        high=roles["bg-elevated"], highest=roles["background-modifier-selected"],
+        text=fg, muted=roles["text-muted"],
+        primary=roles["accent-color"], on_primary=bg, red=roles["status-danger"],
+        line=roles["ui-border-color"], line_hover=get("muted", d=mix(fg, bg, 0.4))))
+
+
+def main(argv):
+    if argv[:1] == ["--stock"]:
+        OUT.unlink(missing_ok=True)
+        return
+    if argv[:1] == ["--palette"] and len(argv) > 1:
+        roles = from_palette(argv[1])
+    elif argv[:1] == ["--omarchy"]:
+        roles = from_omarchy()
+    else:
+        sys.exit(__doc__)
+    light = luminance(roles["bg-primary"]) > 0.5
+    css = "/* Generated by dotfiles discord/sunbird-theme from the shell palette; overwritten on every change. */\n"
+    css += "/* @mode light */\n" if light else ""
+    css += ":root {\n" + "".join(f"  --{k}: {v};\n" for k, v in roles.items()) + "}\n"
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    tmp = OUT.with_name(OUT.name + ".tmp")
+    tmp.write_text(css)
+    tmp.replace(OUT)
+    print(f"wrote {OUT}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
