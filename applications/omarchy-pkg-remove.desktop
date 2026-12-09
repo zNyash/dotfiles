@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Omarchy: Remove packages
+Comment=Browse installed packages and remove them
+Exec=omarchy-launch-terminal omarchy pkg remove
+Icon=edit-delete
+Terminal=false
+Categories=System;
+Keywords=omarchy;package;packages;remove;uninstall;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Omarchy: Install AUR packages
+Comment=Browse and install packages from the AUR
+Exec=omarchy-launch-terminal omarchy pkg aur install
+Icon=system-software-install
+Terminal=false
+Categories=System;
+Keywords=omarchy;AUR;package;packages;install;
