@@ -38,7 +38,7 @@
             },
             {
               "Property": "amount",
-              "Value": 0.1
+              "Value": 0.08
             }
           ],
           "Enable": true
@@ -689,8 +689,8 @@
         "Tablet": {
           "Width": 85.0,
           "Height": 58.0,
-          "X": 109.0,
-          "Y": 58.0,
+          "X": 104.26364,
+          "Y": 61.05454,
           "Rotation": 180.0
         },
         "EnableClipping": true,
