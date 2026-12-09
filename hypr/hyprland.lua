@@ -17,3 +17,6 @@ require("hypr.user.entry")
 
 -- Toggle config flags dynamically.
 require("default.hypr.toggles")
+
+-- HyprMod managed settings
+require("hyprland-gui")
