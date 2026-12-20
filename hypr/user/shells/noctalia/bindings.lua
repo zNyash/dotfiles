@@ -11,6 +11,9 @@ o.bind("SUPER + CTRL + L", "Lock", msg("session lock"))
 -- Same key as Omarchy's clipboard manager (default bindings/clipboard.lua).
 o.bind("SUPER + CTRL + V", "Clipboard manager", msg("panel-toggle clipboard"))
 o.bind("SUPER + ESCAPE", "Session menu", msg("panel-toggle session"))
+-- Community plugins (liamwh/emoji-picker, yuuto/calculator).
+o.bind("SUPER + PERIOD", "Emoji picker", msg("panel-toggle liamwh/emoji-picker:wide"))
+o.bind("SUPER + CTRL + M", "Calculator", msg("panel-toggle yuuto/calculator:panel"))
 -- Searchable list of every binding in Noctalia's launcher; picking one runs it
 -- (bin/noctalia-keybindings).
 o.bind("SUPER + SHIFT + SLASH", "Keybindings", "noctalia-keybindings")

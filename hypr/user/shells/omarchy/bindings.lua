@@ -6,6 +6,8 @@ o.bind("SUPER + N", "Notification center", { ipc = "notifications.showHistory" }
 o.bind("SUPER + CTRL + W", "Wallpaper switcher", { menu = "background" })
 o.bind("SUPER + CTRL + L", "Lock", "omarchy-system-lock")
 o.bind("SUPER + ESCAPE", "Session menu", { menu = "system" })
+o.bind("SUPER + PERIOD", "Emoji picker", { panel = "omarchy.emojis" })
+o.bind("SUPER + CTRL + M", "Calculator", "omacalc")
 o.bind("SUPER + SHIFT + SLASH", "Keybindings", "omarchy-menu-keybindings")
 o.bind("SUPER + CTRL + V", "Clipboard manager", { panel = "omarchy.clipboard" })
 
