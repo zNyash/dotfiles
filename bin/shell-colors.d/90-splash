@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Boot splash (disk unlock), login screen and shutdown icon colors.
+# Noctalia: surface / on_surface / primary / error, through Omarchy's own writer
+# (passwordless for wheel, see /etc/sudoers.d/omarchy-theme-splash).
+# Omarchy: the current theme's colors, as omarchy theme set writes them.
+# Skips the write when the colors are already in place: each one touches the ESP.
+case $1 in
+  noctalia)
+    env="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/colors.env"
+    current=${SPLASH_COLORS_PATH:-/var/lib/omarchy/login/colors}
+    get() { sed -n "s/^$1=#\{0,1\}//p" "$env" 2>/dev/null | tr 'A-F' 'a-f'; }
+    colors=("$(get surface)" "$(get on_surface)" "$(get primary)" "$(get error)")
+    for hex in "${colors[@]}"; do
+      [[ $hex =~ ^[0-9a-f]{6}$ ]] || exit 0
+    done
+    expected=$(printf 'background=#%s\nforeground=#%s\naccent=#%s\nerror=#%s' "${colors[@]}")
+    [[ -f $current && $(<"$current") == "$expected" ]] && exit 0
+    omarchy-theme-set-splash-colors "${colors[@]}" >/dev/null
+    ;;
+  *) omarchy-theme-set-splash ;;
+esac
+exit 0

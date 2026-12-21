@@ -2,4 +2,5 @@
 # Noctalia "colors" template post hook: runs after every palette change.
 d=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
 "$d/shell-colors.d/30-browser" noctalia
+"$d/shell-colors.d/90-splash" noctalia
 exit 0
