@@ -29,6 +29,7 @@ export QT_QPA_PLATFORMTHEME=qt6ct
 alias pw-config='nvim ~/.config/pipewire/pipewire-pulse.conf'
 alias pw-default-config='mkdir -p ~/.config/pipewire && cp -rv /usr/share/pipewire/* ~/.config/pipewire/ '
 alias pw-restart='systemctl --user restart pipewire pipewire-pulse'
+alias otd-restart='systemctl --user restart opentabletdriver.service'
 
 # Configs
 alias fish-config='nvim ~/.config/fish/config.fish'
