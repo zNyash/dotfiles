@@ -8,4 +8,6 @@ require("hypr.user.lib.utils").load("hypr.user.rules", {
   "obs",
   "luciole",
   "sharex",
+  "mpv",
+  "no-titlebars",
 })
