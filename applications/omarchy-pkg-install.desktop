@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Omarchy: Install packages
+Name=Install packages
 Comment=Browse and install Arch and OPR packages
-Exec=omarchy-launch-terminal omarchy pkg install
+Exec=omarchy-launch-terminal --app-id=org.omarchy.terminal -e omarchy pkg install
 Icon=/usr/share/pixmaps/archlinux-logo.png
 Terminal=false
 Categories=System;

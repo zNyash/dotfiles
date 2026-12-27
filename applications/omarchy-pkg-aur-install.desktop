@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Omarchy: Install AUR packages
+Name=Install AUR packages
 Comment=Browse and install packages from the AUR
-Exec=omarchy-launch-terminal omarchy pkg aur install
+Exec=omarchy-launch-terminal --app-id=org.omarchy.terminal -e omarchy pkg aur install
 Icon=/usr/share/pixmaps/archlinux-logo.png
 Terminal=false
 Categories=System;

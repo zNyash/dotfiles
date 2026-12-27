@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Omarchy: Remove packages
+Name=Remove packages
 Comment=Browse installed packages and remove them
-Exec=omarchy-launch-terminal omarchy pkg remove
+Exec=omarchy-launch-terminal --app-id=org.omarchy.terminal -e omarchy pkg remove
 Icon=user-trash
 Terminal=false
 Categories=System;
