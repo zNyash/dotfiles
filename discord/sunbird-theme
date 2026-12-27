@@ -38,14 +38,61 @@ def luminance(h):
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
+def _lin(v):
+    v /= 255
+    return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+
+def contrast_on_white(h):
+    """WCAG contrast of white text on h."""
+    r, g, b = (_lin(c) for c in rgb(h))
+    return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05)
+
+
+def _to_oklab(h):
+    r, g, b = (_lin(c) for c in rgb(h))
+    l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
+    m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
+    s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
+    return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
+
+
+def _from_oklab(L, a, b):
+    l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    out = (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+           -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+           -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+    enc = lambda v: 12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055
+    return "#" + "".join(f"{round(min(1, max(0, enc(v))) * 255):02x}" for v in out)
+
+
+def white_text_accent(h):
+    """Phoenix draws white text on the accent wherever it fills something with it
+    (the "N new messages" bar, mention pills), and desktop-themes has no role for
+    that text. So a light accent is taken down in OKLCH lightness, same hue and
+    chroma, until white text on it reaches 4.5:1. Dark accents are kept as they are."""
+    L, a, b = _to_oklab(h)
+    out = h
+    while contrast_on_white(out) < 4.5 and L > 0:
+        L -= 0.005
+        out = _from_oklab(L, a, b)
+    return out
+
+
 def from_palette(path):
     p = json.loads(Path(path).read_text())
+    accent = white_text_accent(p["primary"])
+    on_accent = "#ffffff" if accent != p["primary"] else p.get("on_primary", p["surface"])
     roles = {
         "bg-tertiary": p["surface_container_lowest"],
         "bg-secondary": p["surface_container_low"],
         "bg-primary": p["surface"],
         "bg-elevated": p["surface_container_high"],
-        "accent-color": p["primary"],
+        "accent-color": accent,
         "text-normal": p["on_surface"],
         "text-muted": p["on_surface_variant"],
         "ui-border-color": p["outline_variant"],
@@ -71,7 +118,7 @@ def from_palette(path):
         surface=p["surface"], lowest=p["surface_container_lowest"], container=p["surface_container"],
         high=p["surface_container_high"], highest=p["surface_container_highest"],
         text=p["on_surface"], muted=p["on_surface_variant"],
-        primary=p["primary"], on_primary=p.get("on_primary", p["surface"]), red=p["red"],
+        primary=accent, primary_text=p["primary"], on_primary=on_accent, red=p["red"],
         line=p["outline_variant"], line_hover=p["outline"]))
 
 
@@ -136,6 +183,31 @@ def add_controls(roles, c):
         "chat-text-muted": c["muted"],
         "text-subtle": c["muted"],
     })
+    # Everything Discord fills with blurple (its "Mana" token table), in the accent.
+    # A hovered mention takes background-brand / interactive-accent-background-hover
+    # with white text, so these use the white-text accent. Translucent ones keep
+    # Discord's own alpha.
+    a = c["primary"]
+    for k in ("background-brand", "interactive-accent-background-hover",
+              "interactive-accent-background-selected", "button-outline-brand-background-hover",
+              "badge-primary-background", "badge-primary-border", "chat-input-send-button-active-background",
+              "checkbox-background-selected-default", "radio-background-selected-default",
+              "radio-foreground-active", "switch-background-selected-default", "switch-thumb-icon-active",
+              "slider-indicator-background", "progressbar-indicator-background",
+              "activity-timebar-progress-background", "redesign-input-control-selected",
+              "reaction-border-reacted-default", "togglebutton-border-selected"):
+        roles[k] = a
+    for k, alpha in (("mention-background", "3d"), ("message-mentioned-background-default", "14"),
+                     ("message-mentioned-background-hover", "1f"),
+                     ("message-highlight-background-default", "29"), ("message-highlight-background-hover", "1f"),
+                     ("reaction-background-reacted-default", "3d"), ("reaction-background-reacted-hover", "52"),
+                     ("togglebutton-background-selected", "29"), ("togglebutton-background-selected-hover", "3d"),
+                     ("togglebutton-border-active", "d6"), ("polls-voted-fill", "33"),
+                     ("datepicker-range-background-default", "66"), ("datepicker-range-background-hover", "99")):
+        roles[k] = a + alpha
+    # Mention text on its translucent pill: the palette's own (light) primary reads
+    # on the dark chat; falls back to the accent.
+    roles["mention-foreground"] = c.get("primary_text", a)
     return roles
 
 
