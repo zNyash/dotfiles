@@ -12,3 +12,9 @@ noctalia/palette-creator-live-template.toml
 # Built by browser/userstyles/build.ts
 browser/userstyles/extension/dist/
 browser/userstyles/extension/dist.*/
+
+# Throwaway backup copies (settings snapshots, old plugin builds, *.bak.*)
+OpenTabletDriver/settings.*.json
+!OpenTabletDriver/settings.json
+OpenTabletDriver/*-backup-*/
+*.bak.*
