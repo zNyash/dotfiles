@@ -17,6 +17,10 @@
               "Value": 0.0
             },
             {
+              "Property": "amount",
+              "Value": 0.08
+            },
+            {
               "Property": "catch_up",
               "Value": false
             },
@@ -35,13 +39,9 @@
             {
               "Property": "never_intercept_pressure_on_off",
               "Value": false
-            },
-            {
-              "Property": "amount",
-              "Value": 0.08
             }
           ],
-          "Enable": true
+          "Enable": false
         },
         {
           "Path": "Kuuube_s_Chatter_Exterminator.Kuuube_s_CHATTER_EXTERMINATOR_RAW",
@@ -95,7 +95,7 @@
               "Value": 500.0
             }
           ],
-          "Enable": true
+          "Enable": false
         },
         {
           "Path": "TrajectoryEigenFilter.OTD.TrajectoryEigenFilterPlugin",
@@ -676,6 +676,53 @@
             }
           ],
           "Enable": false
+        },
+        {
+          "Path": "HoverAim.Plugin.HoverAimFilter",
+          "Settings": [
+            {
+              "Property": "HabitStrength",
+              "Value": 1.0
+            },
+            {
+              "Property": "ShakeSmoothingHz",
+              "Value": 4.47213595499958
+            },
+            {
+              "Property": "SpeedRelease",
+              "Value": 0.570625
+            },
+            {
+              "Property": "BrakingWeight",
+              "Value": 0.0
+            },
+            {
+              "Property": "StreamSteadiness",
+              "Value": 0.0
+            },
+            {
+              "Property": "PredictionEnabled",
+              "Value": false
+            },
+            {
+              "Property": "PredictionMs",
+              "Value": 0.0
+            },
+            {
+              "Property": "LogFilteredOutput",
+              "Value": true
+            },
+            {
+              "Property": "Frequency",
+              "Value": 1000.0
+            }
+          ],
+          "Enable": true
+        },
+        {
+          "Path": "HoverAim.Plugin.HoverAimLogger",
+          "Settings": [],
+          "Enable": true
         }
       ],
       "AbsoluteModeSettings": {
@@ -687,10 +734,10 @@
           "Rotation": 0.0
         },
         "Tablet": {
-          "Width": 85.0,
-          "Height": 58.0,
-          "X": 104.26364,
-          "Y": 61.05454,
+          "Width": 81.5,
+          "Height": 53.5,
+          "X": 104.3,
+          "Y": 61.1,
           "Rotation": 180.0
         },
         "EnableClipping": true,
