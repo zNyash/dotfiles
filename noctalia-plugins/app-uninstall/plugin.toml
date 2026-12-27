@@ -1,0 +1,24 @@
+# Uninstall apps and web apps from the launcher, like Omarchy's Delete key.
+#
+# Noctalia's launcher gives plugin providers only Enter (onActivate), with no
+# Delete key or context menu, so this is a prefix provider: type /rm, pick an
+# app, press Enter, then Enter again on "Uninstall" to confirm. Removal goes
+# through Omarchy's own omarchy-remove-launcher-entry (web apps, TUIs,
+# pacman/AUR packages in a terminal, flatpaks, user .desktop entries).
+id = "nyash/app-uninstall"
+name = "App Uninstall"
+version = "1.0.0"
+plugin_api = 43
+author = "nyash"
+license = "MIT"
+icon = "trash"
+description = "Type /rm in the launcher to uninstall an app or web app."
+dependencies = []
+tags = ["launcher", "utility"]
+
+[[launcher_provider]]
+id = "uninstall"
+entry = "launcher.luau"
+prefix = "rm"
+glyph = "trash"
+include_in_global_search = false

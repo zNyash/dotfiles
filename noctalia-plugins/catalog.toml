@@ -1,0 +1,16 @@
+# Local Noctalia plugin source (noctalia msg plugins source add local path ...).
+# One [[plugin]] row per plugin subdirectory; plugin.toml stays authoritative.
+
+[[plugin]]
+id = "nyash/app-uninstall"
+name = "App Uninstall"
+version = "1.0.0"
+updated_at = 1797897600
+added_at = 1797897600
+author = "nyash"
+license = "MIT"
+icon = "trash"
+description = "Type /rm in the launcher to uninstall an app or web app."
+deprecated = false
+plugin_api = 43
+tags = ["launcher", "utility"]

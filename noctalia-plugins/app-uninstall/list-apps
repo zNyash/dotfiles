@@ -1,0 +1,37 @@
+#!/bin/bash
+# Prints one line per visible launcher entry: id<TAB>name<TAB>kind
+# kind: webapp | tui | user | flatpak | app. The first directory in XDG order
+# wins, like the launcher. Hidden/NoDisplay entries are skipped. The kinds use
+# the same rules as Omarchy's omarchy-remove-launcher-entry.
+shopt -s nullglob
+user_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+IFS=: read -ra data_dirs <<<"${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+
+declare -A seen
+for dir in "$user_dir" "${data_dirs[@]/%//applications}"; do
+  for file in "$dir"/*.desktop; do
+    id="${file##*/}"
+    id="${id%.desktop}"
+    [[ -n ${seen[$id]-} ]] && continue
+    seen[$id]=1
+
+    kind=app
+    [[ $dir == "$user_dir" ]] && kind=user
+    [[ $dir == */flatpak/exports/share/applications ]] && kind=flatpak
+
+    awk -v id="$id" -v kind="$kind" '
+      /^\[/ { main = ($0 == "[Desktop Entry]"); next }
+      !main { next }
+      /^Name=/ && name == "" { name = substr($0, 6) }
+      /^Exec=/ && exec == "" { exec = substr($0, 6) }
+      /^(NoDisplay|Hidden)=true/ { hidden = 1 }
+      END {
+        if (hidden || name == "") exit
+        if (exec ~ /omarchy-launch-webapp|omarchy-webapp-handler/) kind = "webapp"
+        else if (exec ~ /(^|[ \t])(\$TERMINAL|xdg-terminal-exec)[ \t].*-e([ \t]|$)/) kind = "tui"
+        gsub(/\t/, " ", name)
+        printf "%s\t%s\t%s\n", id, name, kind
+      }
+    ' "$file"
+  done
+done
