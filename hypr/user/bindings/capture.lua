@@ -1,4 +1,4 @@
--- Screenshots and screen tools (shell-independent Omarchy scripts).
+-- Omarchy scripts for screenshots and other related tools.
 o.bind("PRINT", "Screenshot", "omarchy-capture-screenshot")
 
 o.bind("SUPER + CTRL + C", "Color picker", "pkill hyprpicker || hyprpicker -a")
