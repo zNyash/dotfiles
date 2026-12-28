@@ -15,7 +15,7 @@ o.bind("SUPER + CTRL + V", "Clipboard manager", { panel = "omarchy.clipboard" })
 -- with SHIFT for reverse. The plugin also takes ALT + TAB; give that back to
 -- plain window cycling on this workspace (bindings/windows.lua).
 dofile(os.getenv("HOME") .. "/.config/omarchy/plugins/vbrosseau.alttab/omarchy-plugin/alttab-bindings.lua")
-require("hypr.user.bindings.windows").bind_alt_tab()
+require("hypr.nyash.bindings.windows").bind_alt_tab()
 
 -- Volume with the Omarchy OSD (same commands as Omarchy's media.lua).
 o.bind("XF86AudioRaiseVolume", "Volume up", { audio = "raise" }, { locked = true, repeating = true })

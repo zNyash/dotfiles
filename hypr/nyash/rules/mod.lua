@@ -1,5 +1,5 @@
 -- Window rules.
-require("hypr.user.lib.utils").load("hypr.user.rules", {
+require("hypr.nyash.lib.utils").load("hypr.nyash.rules", {
   "opacity",
   "osu",
   "osu-offset-suggester",

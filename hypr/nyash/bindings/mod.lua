@@ -13,7 +13,7 @@
 --   shell can't back doesn't get added. List them in tests/keymap.shared.txt.
 --   HJKL are for directions only. Use key names (1, minus), not code:N, so
 --   tests/check-keymap.sh can verify them. Add new keys to tests/keymap.*.txt.
-require("hypr.user.lib.utils").load("hypr.user.bindings", {
+require("hypr.nyash.lib.utils").load("hypr.nyash.bindings", {
   "apps",
   "windows",
   "workspaces",

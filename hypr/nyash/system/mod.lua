@@ -1,5 +1,5 @@
 -- System: environment and autostart.
-require("hypr.user.lib.utils").load("hypr.user.system", {
+require("hypr.nyash.lib.utils").load("hypr.nyash.system", {
   "env",
   "autostart",
 })

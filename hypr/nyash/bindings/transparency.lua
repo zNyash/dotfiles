@@ -1,7 +1,7 @@
 -- Transparency toggles (rules live in rules/opacity.lua, state in
 -- lib/transparency.lua). Works the same under every shell profile.
-local t = require("hypr.user.lib.transparency")
-local utils = require("hypr.user.lib.utils")
+local t = require("hypr.nyash.lib.transparency")
+local utils = require("hypr.nyash.lib.utils")
 local M = {}
 
 -- Flip the focused window against the current mode.

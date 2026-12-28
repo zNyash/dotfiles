@@ -4,7 +4,7 @@
 --   SUPER + BACKSPACE  flip the focused window (tags below)
 --   SUPER + SHIFT + BACKSPACE  global mode: every window transparent
 --   fullscreen         always opaque (back to its previous state on exit)
-local t = require("hypr.user.lib.transparency")
+local t = require("hypr.nyash.lib.transparency")
 
 if t.all_transparent() then
   o.window(".*", { opacity = t.level })

@@ -1,5 +1,5 @@
 -- Window actions, focus/move/swap, and resizing.
-local utils = require("hypr.user.lib.utils")
+local utils = require("hypr.nyash.lib.utils")
 local M = {}
 o.bind("SUPER + W", "Close window", hl.dsp.window.close())
 o.bind("CTRL + ALT + DELETE", "Close all windows", "omarchy-hyprland-window-close-all")

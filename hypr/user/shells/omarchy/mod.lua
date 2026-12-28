@@ -1,4 +1,0 @@
--- Omarchy shell profile.
-require("hypr.user.lib.utils").load("hypr.user.shells.omarchy", {
-  "bindings",
-})

@@ -41,7 +41,7 @@ local function discord_window_open()
 end
 
 hl.unbind("SUPER + D")
-o.bind("SUPER + D", "Sunbird (bypass) / toggle Discord workspace", require("hypr.user.lib.utils").runnable("discord", function()
+o.bind("SUPER + D", "Sunbird (bypass) / toggle Discord workspace", require("hypr.nyash.lib.utils").runnable("discord", function()
   if not discord_window_open() then
     hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/sunbird-bypass")
   end

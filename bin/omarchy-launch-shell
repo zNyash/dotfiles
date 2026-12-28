@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Shadows /usr/bin/omarchy-launch-shell (~/.local/bin comes first on PATH,
-# see hypr/user/system/env.lua), so Omarchy's autostart and
+# see hypr/nyash/system/env.lua), so Omarchy's autostart and
 # omarchy-restart-shell start whichever shell the profile names.
-# Profile: ~/.config/hypr/user/shell ("omarchy" | "noctalia"); anything else
+# Profile: ~/.config/hypr/nyash/shell ("omarchy" | "noctalia"); anything else
 # means omarchy. Switch with `shell-switch`.
 set -u
 
-profile_file=${SHELL_SWITCH_PROFILE_FILE:-$HOME/.config/hypr/user/shell}
+profile_file=${SHELL_SWITCH_PROFILE_FILE:-$HOME/.config/hypr/nyash/shell}
 real_launcher=${SHELL_SWITCH_REAL_LAUNCHER:-/usr/bin/omarchy-launch-shell}
 stop_marker=${SHELL_SWITCH_STOP_MARKER:-${XDG_RUNTIME_DIR:-/tmp}/shell-switch-stopping}
 relaunch_delay=${SHELL_SWITCH_RELAUNCH_DELAY:-1}
