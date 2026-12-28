@@ -686,11 +686,11 @@
             },
             {
               "Property": "ShakeSmoothingHz",
-              "Value": 4.47213595499958
+              "Value": 12.921009762946987
             },
             {
               "Property": "SpeedRelease",
-              "Value": 0.570625
+              "Value": 0.9443750000000001
             },
             {
               "Property": "BrakingWeight",

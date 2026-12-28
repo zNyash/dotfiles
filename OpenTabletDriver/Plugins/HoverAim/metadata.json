@@ -2,13 +2,13 @@
   "Name": "HoverAim",
   "Owner": "zNyash",
   "Description": "Smoothing filter for osu!, tuned to your own play. Comes with HoverAim Logger, which records your pen for the optional hoveraim tool.",
-  "PluginVersion": "0.2.3.0",
+  "PluginVersion": "0.2.6.0",
   "SupportedDriverVersion": "0.6.7.0",
   "MaxSupportedDriverVersion": null,
   "RepositoryUrl": "https://github.com/zNyash/hoveraim",
-  "DownloadUrl": "https://github.com/zNyash/hoveraim/releases/download/v0.2.3/HoverAim.zip",
+  "DownloadUrl": "https://github.com/zNyash/hoveraim/releases/download/v0.2.6/HoverAim.zip",
   "CompressionFormat": "zip",
   "SHA256": null,
-  "WikiUrl": "https://github.com/zNyash/hoveraim/blob/v0.2.3/README.md",
+  "WikiUrl": "https://github.com/zNyash/hoveraim/blob/v0.2.6/README.md",
   "LicenseIdentifier": "MIT"
 }
