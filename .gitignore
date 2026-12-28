@@ -18,3 +18,6 @@ OpenTabletDriver/settings.*.json
 !OpenTabletDriver/settings.json
 OpenTabletDriver/*-backup-*/
 *.bak.*
+
+# local fish stuff
+fish/local.fish

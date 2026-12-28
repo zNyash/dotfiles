@@ -39,6 +39,9 @@ alias ls="eza --icons -l"
 alias lsa="eza --icons -a"
 alias rsync='rsync --progress'
 
+# local stuff (home server and whatever), not in git
+test -f ~/.config/fish/local.fish; and source ~/.config/fish/local.fish
+
 # pnpm
 set -gx PNPM_HOME "/home/nyash/.local/share/pnpm"
 if not string match -q -- "$PNPM_HOME/bin" $PATH
