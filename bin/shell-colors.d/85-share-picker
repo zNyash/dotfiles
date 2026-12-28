@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Screen-share picker (hyprland-preview-share-picker, the window Discord and
+# browsers open to pick a screen or window). It reads its stylesheet on every
+# launch, so pointing its config at the profile's file is all it needs.
+#   noctalia: the CSS Noctalia renders from noctalia/templates/share-picker.css.
+#   omarchy:  the CSS Omarchy's current theme ships.
+config=${SHARE_PICKER_CONFIG:-$HOME/.config/hyprland-preview-share-picker/config.yaml}
+noctalia_css=${SHARE_PICKER_NOCTALIA_CSS:-${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/hyprland-preview-share-picker.css}
+omarchy_css=${SHARE_PICKER_OMARCHY_CSS:-$HOME/.local/state/omarchy/current/theme/hyprland-preview-share-picker.css}
+
+[[ -f $config ]] || exit 0
+
+stylesheet=$omarchy_css
+if [[ $1 == noctalia && -f $noctalia_css ]]; then
+  stylesheet=$noctalia_css
+fi
+
+sed --follow-symlinks -i "s|^stylesheets:.*|stylesheets: [\"$stylesheet\"]|" "$config"
+exit 0
