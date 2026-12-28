@@ -1,5 +1,4 @@
-# Local Noctalia plugin source (noctalia msg plugins source add local path ...).
-# One [[plugin]] row per plugin subdirectory; plugin.toml stays authoritative.
+# Local Noctalia plugins, one [[plugin]] per folder
 
 [[plugin]]
 id = "nyash/app-uninstall"

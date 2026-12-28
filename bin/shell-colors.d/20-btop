@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# btop.conf uses color_theme = "current"; point current.theme at the profile's theme.
+# Point btop's current theme at this shell's
 dir="$HOME/.config/btop/themes"
 case $1 in
   noctalia) target="$dir/noctalia.theme" ;;

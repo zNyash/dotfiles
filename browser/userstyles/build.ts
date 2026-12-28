@@ -1,21 +1,7 @@
-// Catppuccin userstyles, re-colored with the active shell's palette.
-//
-//   deno run -A build.ts update        fetch the styles in styles.txt (+ the
-//                                      Catppuccin lib and CSS they import) into the cache
-//   deno run -A build.ts [build]       compile them into extension/dist/
-//
-// Palette (first one found):
-//   --palette FILE / $USERSTYLES_PALETTE   JSON written by the Noctalia template
-//                                          (noctalia/templates/userstyles-palette.json)
-//   --omarchy                              the current Omarchy theme's colors.toml
-//   --stock                                Catppuccin's own colors (no re-color)
-//
-// The palette goes into one Catppuccin flavor slot (mocha when it's dark, latte
-// when it's light) and every style is compiled with both its dark and its light
-// flavor set to that slot, so a site looks the same whatever its own theme.
-// Surfaces are Noctalia's roles as in docs/design-system.md (same colors as
-// GTK and Luciole); the accent (mauve, every style's default accent) is the
-// palette's primary color.
+// Catppuccin userstyles, recolored with my palette
+//   deno run -A build.ts update    download the styles in styles.txt
+//   deno run -A build.ts [build]   build them into extension/dist/
+// Palette: --palette FILE (or $USERSTYLES_PALETTE), --omarchy or --stock
 import less from "npm:less@4.9.1"; // same as Stylus and catppuccin/userstyles
 import postcss from "npm:postcss@8.4.49";
 import meta from "npm:usercss-meta@0.12.0";
@@ -47,7 +33,7 @@ async function fetchText(url: string): Promise<string> {
 const importFile = (url: string) =>
   `${cacheDir}/imports/${url.replace(/^https?:\/\//, "").replace(/[^a-zA-Z0-9.-]+/g, "_")}`;
 
-// ---------------------------------------------------------------- update
+// Update
 async function update() {
   for (const d of ["src", "imports"]) Deno.mkdirSync(`${cacheDir}/${d}`, { recursive: true });
   const imports = new Set<string>();
@@ -73,7 +59,7 @@ async function update() {
   console.log(`updated ${list.length - failed}/${list.length} styles, ${libs.size} lib modules, ${imports.size} CSS imports`);
 }
 
-// ---------------------------------------------------------------- color math
+// Color math
 type Lch = [number, number, number];
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const gam = (c: number) => {
@@ -120,9 +106,7 @@ function mix(a: string, b: string, t: number): string {
   return fromOklab(x.map((v, i) => v + (y[i] - v) * t));
 }
 
-// Lightness steps for the Omarchy profile, whose theme only gives a background
-// (OKLCH lightness offsets, chroma proportional to lightness). On a light
-// surface every step goes darker instead (Latte: base > mantle > crust > surface0).
+// Lightness steps for Omarchy themes, since they only give a background
 function ladder(surface: string, dark: boolean): Record<string, string> {
   const steps: [string, number][] = dark
     ? [["crust", -5], ["mantle", -2.5], ["layer1", 4], ["layer2", 9], ["layer3", 15], ["layer4", 21], ["layer5", 27]]
@@ -138,14 +122,13 @@ function ladder(surface: string, dark: boolean): Record<string, string> {
   return out;
 }
 
-// ---------------------------------------------------------------- palettes
-// Normalized input every palette source is turned into.
+// Palettes
+// Every palette source ends up like this
 export interface Input {
   surface: string; text: string; subtext: string; primary: string;
   red: string; brightRed: string; orange?: string; yellow: string; green: string;
   cyan: string; brightCyan: string; blue: string; brightBlue: string; magenta: string; brightMagenta: string;
-  // Noctalia's surface roles (docs/design-system.md); absent for the Omarchy
-  // theme, which only has a background color.
+  // Noctalia surfaces, Omarchy themes don't have these
   roles?: { lowest: string; low: string; container: string; high: string; highest: string; outlineVariant: string; outline: string };
 }
 const NAMES = ["rosewater", "flamingo", "pink", "mauve", "red", "maroon", "peach", "yellow", "green", "teal",
@@ -168,10 +151,8 @@ function stockPalette(flavor: "mocha" | "latte"): Palette {
 
 const hueGap = (a: number, b: number) => ((b - a + 540) % 360) - 180; // signed, a → b
 
-// A theme color fills a Catppuccin hue slot only when it really is that hue
-// (wallpaper palettes have near-monochrome "terminal" colors: their green is
-// the primary, their yellow a grey). Otherwise the slot keeps Catppuccin's
-// color, turned up to 15° toward the primary so it still sits in the palette.
+// Only use a theme color for a hue if it's actually that hue,
+// otherwise keep Catppuccin's and nudge it toward the primary
 function hueSlot(candidate: string | undefined, stock: string, primaryHue: number): string {
   const [sL, sC, sH] = toOklch(stock);
   if (candidate) {
@@ -182,8 +163,7 @@ function hueSlot(candidate: string | undefined, stock: string, primaryHue: numbe
   return fromOklch([sL, sC, sH + Math.sign(d) * Math.min(Math.abs(d) * 0.5, 15)]);
 }
 
-// Surfaces on the Noctalia profile: the design system's roles, so a site's
-// sidebar (mantle) is the same color as Luciole's and GTK's sidebar.
+// Noctalia surfaces, so sites match Luciole and GTK
 function roleSurfaces(p: Input, r: NonNullable<Input["roles"]>) {
   return {
     base: p.surface, mantle: r.low, crust: r.lowest,
@@ -249,10 +229,8 @@ export function omarchyInput(): Input {
   };
 }
 
-// ---------------------------------------------------------------- CSS filters
-// Icons are recolored with `filter:` chains; the lib has one per color, so new
-// colors need new chains. Solver from Barrett Sonntag's "hex to CSS filter"
-// (SPSA), with a fixed seed so builds are reproducible.
+// CSS filters
+// Icons are recolored with filter chains (solver from Barrett Sonntag's hex to CSS filter)
 function filterFor(hex: string): string {
   let seed = parseInt(hex.slice(1), 16) || 1;
   const rand = () => {
@@ -361,14 +339,13 @@ function filterFor(hex: string): string {
   return `brightness(0) saturate(100%) invert(${i}%) sepia(${s}%) saturate(${sa}%) hue-rotate(${Math.round(h * 3.6)}deg) brightness(${b}%) contrast(${ct}%)`;
 }
 
-// ---------------------------------------------------------------- lib
+// Lib
 function localLib(slot: "mocha" | "latte" | null, pal: Palette | null): string {
   let lib = Deno.readTextFileSync(`${cacheDir}/lib/${STD}`);
   if (!slot || !pal) return lib;
   const colors = NAMES.map((n) => `@${n}: ${pal[n]};`).join(" ");
   const filters = NAMES.map((n) => `@${n}: ${filterFor(pal[n])};`).join(" ");
-  // The two maps hold one line per flavor; the first @<slot> line is the color
-  // map, the second the filter map.
+  // First line per flavor is the colors, second is the filters
   let seen = 0;
   lib = lib.replace(new RegExp(`^(\\s*@${slot}:\\s*)\\{.*\\};\\s*$`, "gm"), (_m, pre) =>
     seen++ === 0 ? `${pre}{ ${colors} };` : `${pre}{ ${filters} };`);
@@ -385,12 +362,11 @@ function* walkLess(dir: string): Generator<string> {
   }
 }
 
-// ---------------------------------------------------------------- compile
+// Compile
 type Match = [string, string];
 interface Section { m: Match[]; css: string }
 
-// Matcher argument as Stylus reads it (pre-less.js): quoted strings only get
-// `\\` turned into `\`, so regexps keep their escapes.
+// Matcher args the way Stylus reads them, so regexps keep their escapes
 function cssString(s: string): string {
   s = s.trim();
   if (s[0] === '"' || s[0] === "'") return s.slice(1, -1).replace(/\\\\/g, "\\");
@@ -404,9 +380,7 @@ function parseMatches(params: string): Match[] {
   return out;
 }
 
-// CSS @imports (highlighting themes etc.) are inlined: the extension injects
-// plain CSS, and a page's CSP could block the fetch. Some URLs are built from
-// the flavor, so anything not fetched by `update` is fetched here and cached.
+// Inline CSS @imports, because a page's CSP could block them
 async function importText(url: string): Promise<string> {
   try {
     return Deno.readTextFileSync(importFile(url));
@@ -444,11 +418,7 @@ async function inlineImports(root: any): Promise<void> {
   }
 }
 
-// Sites force their page background with !important (YouTube:
-// `html[dark] { background-color: #0f0f0f !important }`), which beats the
-// styles' plain `:root { background: @base }` even in Stylus. Page-level
-// background declarations are made !important; the styles' selectors are at
-// least as specific, so they win again.
+// Sites force their background with !important (hi YouTube), so ours is too
 // deno-lint-ignore no-explicit-any
 function importantPageBackground(root: any) {
   const page = /^(?::root|html)(?:\[[^\]]*\]|:not\([^)]*\)|\.[\w-]+)*$/;
@@ -460,8 +430,7 @@ function importantPageBackground(root: any) {
   });
 }
 
-// Stock Catppuccin hex values (hard-coded in some styles and imported themes)
-// → the palette's color for the same name.
+// Hardcoded Catppuccin colors -> my palette
 const recolor = (css: string, map: Map<string, string>) =>
   map.size ? css.replace(/#[0-9a-fA-F]{6}\b/g, (h) => map.get(h.toLowerCase()) ?? h) : css;
 
@@ -470,7 +439,7 @@ async function compile(slug: string, slot: string | null, hexMap: Map<string, st
   const block = src.match(/\/\* ==UserStyle==[\s\S]*?==\/UserStyle== \*\//)?.[0];
   if (!block) throw new Error("no ==UserStyle== block");
   const vars = meta.parse(block, { mandatoryKeys: [] }).metadata.vars ?? {};
-  // Default values the way Stylus's simplifyUsercssVars() turns them into LESS.
+  // Default values like Stylus does it
   const modifyVars: Record<string, string> = {};
   for (const [name, v] of Object.entries<Record<string, unknown>>(vars)) {
     let value = v.default as string;
@@ -479,10 +448,10 @@ async function compile(slug: string, slot: string | null, hexMap: Map<string, st
     } else if (v.type === "number" || v.type === "range") value = `${value}${v.units ?? ""}`;
     modifyVars[name] = `${value}`;
   }
-  // Both flavors on the slot holding the palette.
+  // Both flavors use the palette's slot
   if (slot) for (const f of ["darkFlavor", "lightFlavor"]) if (f in modifyVars) modifyVars[f] = slot;
   src = src.replace(LIB_IMPORT, (_m, mod: string) => `@import "${cacheDir}/build/${libPath(mod)}";`);
-  // As Stylus compiles usercss: parens-division math, variables via modifyVars.
+  // Compile like Stylus does usercss
   const out = await less.render(src, { filename: `${slug}.less`, math: "parens-division", modifyVars });
   return await sectionsOf(out.css, hexMap);
 }
@@ -505,8 +474,7 @@ async function sectionsOf(css: string, hexMap: Map<string, string>): Promise<Sec
   return sections;
 }
 
-// Local fixes on top of upstream styles: patches/<slug>.less, plain LESS with
-// @-moz-document sections and the palette as variables (@base, @text, @accent, ...).
+// My own fixes on top of the upstream styles, in patches/<slug>.less
 async function patchSections(slug: string, pal: Palette): Promise<Section[]> {
   let src: string;
   try {
@@ -537,8 +505,7 @@ async function build(args: string[]) {
     const stock = stockPalette(slot);
     for (const n of NAMES) hexMap.set(stock[n].toLowerCase(), pal[n]);
   }
-  // Lib modules as the styles will import them: std with the palette in, the
-  // rest as fetched.
+  // Lib modules, with my palette in std
   const built = `${cacheDir}/build`;
   try { Deno.removeSync(built, { recursive: true }); } catch { /* none */ }
   for (const e of walkLess(`${cacheDir}/lib`)) {
@@ -547,10 +514,7 @@ async function build(args: string[]) {
     Deno.writeTextFileSync(`${built}/${rel}`, rel === STD ? localLib(slot, pal) : Deno.readTextFileSync(e));
   }
 
-  // dist/index.json names its version; that version's CSS is in
-  // dist/css/<version>/. The CSS is written first and index.json replaced last
-  // (one rename), so a page never reads an index whose CSS isn't there yet. The
-  // previous version stays for pages that read the old index a moment ago.
+  // CSS first and index.json last, so a page never reads an index whose CSS isn't there yet
   const version = `${Date.now()}`;
   const cssDir = `${distDir}/css/${version}`;
   Deno.mkdirSync(cssDir, { recursive: true });
@@ -582,8 +546,7 @@ async function build(args: string[]) {
   if (failed) Deno.exit(1);
 }
 
-// One build or update at a time, also when run by hand next to the hooks:
-// they share the cache and dist/.
+// One build at a time, they share the cache and dist/
 function lock() {
   Deno.mkdirSync(cacheDir, { recursive: true });
   const f = Deno.openSync(`${cacheDir}/build.lock`, { create: true, write: true });

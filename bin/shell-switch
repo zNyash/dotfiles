@@ -1,12 +1,8 @@
 #!/usr/bin/env bash
-# Switch the desktop shell between the Omarchy shell and Noctalia.
+# Switches between the Omarchy shell and Noctalia
 #   shell-switch            toggle
-#   shell-switch omarchy    switch to (or restart) the Omarchy shell
-#   shell-switch noctalia   switch to (or restart) Noctalia
-# Writes the profile, reloads Hyprland so the matching bindings load, stops
-# the running shell, starts the new one through omarchy-launch-shell, and
-# re-applies the profile's colors. A broken Hyprland config aborts the switch
-# before anything is stopped.
+#   shell-switch omarchy
+#   shell-switch noctalia
 set -u
 
 profile_file=${SHELL_SWITCH_PROFILE_FILE:-$HOME/.config/hypr/nyash/shell}
@@ -43,7 +39,7 @@ stop_omarchy() {
 }
 stop_marker=${SHELL_SWITCH_STOP_MARKER:-${XDG_RUNTIME_DIR:-/tmp}/shell-switch-stopping}
 stop_noctalia() {
-  # The marker tells the wrapper's supervisor this stop is deliberate.
+  # So the supervisor knows I stopped it on purpose
   touch "$stop_marker"
   pkill -x noctalia
   for _ in $(seq 50); do pgrep -x noctalia >/dev/null || break; sleep 0.1; done
@@ -51,14 +47,14 @@ stop_noctalia() {
   rm -f "$stop_marker"
 }
 
-# Noctalia's wallpaper, read while it still runs, carries over to Omarchy.
+# Keep Noctalia's wallpaper when going to Omarchy
 wallpaper=""
 [[ $target == omarchy ]] && pgrep -x noctalia >/dev/null && wallpaper=$(noctalia msg wallpaper-get 2>/dev/null)
 
 stop_omarchy
 stop_noctalia
 
-# Start through the wrapper under Hyprland; confirm it came up, retry once.
+# Start it and check it came up, retry once
 start_timeout=${SHELL_SWITCH_START_TIMEOUT:-10}
 shell_up() {
   if [[ $target == noctalia ]]; then pgrep -x noctalia >/dev/null; else pgrep -x quickshell >/dev/null; fi

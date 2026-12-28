@@ -1,5 +1,4 @@
--- Omarchy's omarchy-hyprland-titlebars plugin puts a titlebar on every
--- floating window. Turn it off for all windows.
+-- No titlebars on any window (Omarchy's titlebar plugin)
 hl.window_rule({
   name = "no-titlebars",
   match = { class = ".*" },

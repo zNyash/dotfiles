@@ -1,8 +1,6 @@
 local M = {}
 
--- Make a Lua function bind runnable from the keybindings menu (SUPER+SHIFT+/).
--- Hyprland reports such binds only as "__lua", so the menu replays them with
--- `hyprctl dispatch 'user_binds.<name>'`, which evaluates to the function.
+-- Makes a Lua bind runnable from the keybindings menu (SUPER+SHIFT+/)
 function M.runnable(name, fn)
 	user_binds = user_binds or {}
 	user_binds[name] = fn
@@ -15,8 +13,7 @@ function M.replace(key, description, action)
 	o.bind(key, description, action)
 end
 
--- Require each module in `list` under the module prefix `prefix`
--- (e.g. load("hypr.nyash.system", { "env", "autostart" })). Used by every mod.lua.
+-- Loads every module in the list, used by every mod.lua
 function M.load(prefix, list)
 	for _, name in ipairs(list) do
 		require(prefix .. "." .. name)

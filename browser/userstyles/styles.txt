@@ -1,5 +1,4 @@
-# Catppuccin userstyles to build (styles/<slug>/catppuccin.user.less upstream).
-# Taken from the Stylus export of 2026-11-29. One slug per line.
+# Catppuccin userstyles to build, one per line
 advent-of-code
 alacritty.org
 alternativeto

@@ -1,11 +1,6 @@
 --!nonstrict
--- /rm launcher provider: uninstall an app or web app.
---
--- Noctalia hands providers only Enter, so removal is two steps:
---   Enter on an app  -> query becomes "confirm <id>" and shows Uninstall / Cancel
---   Enter on Uninstall -> omarchy-remove-launcher-entry <id> <name>
--- Package uninstalls open a terminal for sudo (Omarchy's script does that);
--- web apps, TUIs and user entries go at once.
+-- /rm in the launcher: uninstall an app or web app
+-- Noctalia only gives providers Enter, so it's Enter on the app, then Enter on Uninstall
 
 local KIND_LABEL = {
   webapp = "Web app",
@@ -116,8 +111,7 @@ end
 
 function onQuery(text)
   lastQuery = text
-  -- Re-list each time the provider opens at its root, so removed and newly
-  -- installed apps show up without restarting the shell.
+  -- List again every time so new and removed apps show up
   if noctalia.string.trim(text) == "" and not loading then
     loadApps()
   elseif not apps then

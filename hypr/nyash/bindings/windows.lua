@@ -29,8 +29,7 @@ for _, d in ipairs(directions) do
   end
 end
 
--- Resize: change the split ratio. Every step is a multiple of 0.05, so an
--- exact 50/50 split (ratio 1.0) is always reachable.
+-- Resize in steps of 0.05 so 50/50 is always reachable
 local steps = {
   { mods = "SUPER + ALT + ", size = 0.05, label = " (fine)" },
   { mods = "SUPER + ", size = 0.1, label = "" },
@@ -45,10 +44,8 @@ end
 o.bind("SUPER + mouse:272", "Move window", hl.dsp.window.drag(), { mouse = true })
 o.bind("SUPER + mouse:273", "Resize window", hl.dsp.window.resize(), { mouse = true })
 
--- Alt+Tab: focus the next (Shift: previous) window on this workspace, raised
--- so a floating one isn't left behind another. The shell's switcher overlay is
--- on SUPER+TAB (shells/<profile>/bindings.lua). Exported because a shell
--- plugin may take ALT+TAB over; that profile calls this again after it.
+-- Alt+Tab: next window on this workspace (Shift: previous)
+-- Exported because a shell plugin may take ALT+TAB over
 function M.bind_alt_tab()
   local function cycle(next)
     return function()

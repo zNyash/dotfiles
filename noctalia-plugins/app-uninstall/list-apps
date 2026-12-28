@@ -1,8 +1,6 @@
 #!/bin/bash
-# Prints one line per visible launcher entry: id<TAB>name<TAB>kind
-# kind: webapp | tui | user | flatpak | app. The first directory in XDG order
-# wins, like the launcher. Hidden/NoDisplay entries are skipped. The kinds use
-# the same rules as Omarchy's omarchy-remove-launcher-entry.
+# Prints id<TAB>name<TAB>kind for every app in the launcher
+# kind: webapp | tui | user | flatpak | app
 shopt -s nullglob
 user_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 IFS=: read -ra data_dirs <<<"${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"

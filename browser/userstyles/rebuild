@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
-# Rebuild the userstyles CSS, the Discord theme (discord/build.ts) and the
-# Sunbird theme (discord/sunbird-theme) for a palette source, in the background.
-#   rebuild noctalia   Noctalia's active palette (its userstyles template output)
-#   rebuild omarchy    the current Omarchy theme (colors.toml)
-#   rebuild stock      Catppuccin's own colors
-# Called by Noctalia's "userstyles" template post_hook, the Omarchy theme-set
-# hook and shell-colors.d/80-userstyles. Log: ~/.local/state/userstyles-build.log
+# Rebuilds the userstyles and the Discord themes in the background
+#   rebuild noctalia | omarchy | stock
+# Log: ~/.local/state/userstyles-build.log
 set -u
 d=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
 state=${XDG_STATE_HOME:-$HOME/.local/state}
@@ -16,7 +12,7 @@ case ${1:-} in
   *) echo "usage: rebuild <noctalia|omarchy|stock>" >&2; exit 2 ;;
 esac
 cache=${XDG_CACHE_HOME:-$HOME/.cache}/userstyles
-# One build at a time; a newer request waits for the running one, then wins.
+# One build at a time, the newest one wins
 (
   flock 9
   [[ -f $cache/lib/std/v1.less ]] || deno run -A "$d/build.ts" update

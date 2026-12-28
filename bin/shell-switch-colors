@@ -1,13 +1,8 @@
 #!/usr/bin/env bash
-# Re-apply app colors and wallpaper for a shell profile.
+# Reapplies app colors and wallpaper for a shell
 #   shell-switch-colors noctalia [--keep-wallpaper]
-#       Noctalia takes Omarchy's current background (unless --keep-wallpaper)
-#       and re-applies the app templates from the active palette.
 #   shell-switch-colors omarchy [--wallpaper PATH]
-#       Re-applies the current Omarchy theme, then sets PATH (Noctalia's last
-#       wallpaper) as Omarchy's background so the desktop image doesn't change.
-# Afterwards every executable in shell-colors.d/ runs with the profile name, to
-# point app selections (btop, Neovim, GTK, ...) at that profile's colors.
+# Then runs everything in shell-colors.d/
 set -u
 
 profile=${1:-}
@@ -45,8 +40,7 @@ case $profile in
   omarchy)
     wait_until omarchy-shell shell ping
     theme=$(cat "$state/theme.name" 2>/dev/null)
-    # Wait for Omarchy's app setters (GTK, VS Code, ...) so nothing races the
-    # shell-colors.d scripts below; keep the background (set next, or unchanged).
+    # Wait for Omarchy's own color setters so nothing races the scripts below
     [[ -n $theme ]] && OMARCHY_THEME_WAIT=1 OMARCHY_THEME_SKIP_BACKGROUND=1 omarchy-theme-set "$theme"
     [[ -n $wallpaper && -f $wallpaper ]] && omarchy-theme-bg-set "$wallpaper"
     ;;

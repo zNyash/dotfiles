@@ -1,5 +1,5 @@
--- Workspaces: SUPER + 1..0 switch, SUPER + ALT moves the window there,
--- SUPER + SHIFT + ALT moves it without following. SUPER + scroll cycles.
+-- Workspaces: SUPER + number switches, SUPER + ALT moves the window there
+-- SUPER + SHIFT + ALT moves it without following, SUPER + scroll cycles
 for workspace = 1, 10 do
   local key = tostring(workspace % 10)
   local ws = tostring(workspace)

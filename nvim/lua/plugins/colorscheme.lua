@@ -1,6 +1,5 @@
 return {
-  -- Colorscheme follows the desktop shell profile (see config/shell_colorscheme.lua):
-  -- Noctalia's wallpaper colors, or catppuccin on the Omarchy shell.
+  -- Colorscheme follows the desktop shell (see config/shell_colorscheme.lua)
   {
     "LazyVim/LazyVim",
     opts = {

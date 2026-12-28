@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Chromium-based browsers (Helium reads /etc/chromium/policies): theme color.
-# Noctalia: its surface color, through Omarchy's own policy writer.
+# Browser theme color (Helium)
 case $1 in
   noctalia)
     env="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/colors.env"

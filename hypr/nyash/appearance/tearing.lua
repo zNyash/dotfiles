@@ -1,4 +1,4 @@
--- Tearing / immediate presentation (used by the osu! window rule).
+-- Tearing (for osu!)
 hl.config({
   general = {
     allow_tearing = true,
@@ -7,9 +7,7 @@ hl.config({
   --   direct_scanout = 1,
   -- },
 
-  -- Force zero scaling interferes with fullscreen tearing on XWayland windows:
-  -- the window's real size then mismatches the monitor and Hyprland never marks
-  -- it as a torn candidate. At 1x scale this changes nothing visually.
+  -- Force zero scaling breaks tearing on XWayland, and at 1x it changes nothing anyway
   xwayland = {
     force_zero_scaling = false,
   },

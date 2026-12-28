@@ -1,18 +1,7 @@
 #!/usr/bin/env python3
-"""Sunbird (Discord Phoenix) theme for the desktop-themes plugin, in the shell's colors.
+"""Sunbird (Discord Phoenix) theme in my palette.
 
-  sunbird-theme --palette FILE   Noctalia's userstyles palette JSON (its roles)
-  sunbird-theme --omarchy        the current Omarchy theme (colors.toml)
-  sunbird-theme --stock          remove the generated theme
-
-Same mapping as discord/build.ts and docs/design-system.md: chat `surface`,
-channel list `surface_container_low`, server list `surface_container_lowest`,
-popouts `surface_container_high`, accent `primary`, lines `outline_variant`,
-unselected icons and channel names `on_surface_variant`, hover/selected
-text `on_surface` on `surface_container_high`/`_highest`, secondary buttons the
-same, primary buttons `primary` with `on_primary` text, danger/positive the palette's red/green.
-Writes <phoenix data>/sunbird/themes/noctalia.theme.css atomically. Called by
-browser/userstyles/rebuild after the Vencord theme.
+  sunbird-theme --palette FILE | --omarchy | --stock
 """
 import json, os, sys, tomllib
 from pathlib import Path
@@ -96,16 +85,15 @@ def from_palette(path):
         "text-normal": p["on_surface"],
         "text-muted": p["on_surface_variant"],
         "ui-border-color": p["outline_variant"],
-        # Not one of desktop-themes' eight, but Sunbird reads them from the same
-        # CSS. Unselected channel/sidebar icons are Discord's own grey otherwise.
+        # Sidebar icons, grey otherwise
         "interactive-normal": p["on_surface_variant"],
         "interactive-icon-default": p["on_surface_variant"],
-        # Unselected channel rows: the # / speaker icon and the channel name.
+        # Unselected channels
         "channel-icon": p["on_surface_variant"],
         "channels-default": p["on_surface_variant"],
         "status-danger": p["red"],
         "status-positive": p["green"],
-        # Hovered / selected rows: neutral surface shade, on_surface text (never white).
+        # Hovered and selected rows
         "interactive-text-default": p["on_surface_variant"],
         "interactive-text-hover": p["on_surface"],
         "interactive-text-active": p["on_surface"],
@@ -126,52 +114,50 @@ def add_controls(roles, c):
     """Buttons, inputs and scrollbars, which Discord colors with translucent greys
     and white text by default. Neutral surface shades with on_surface text; accent
     only on primary buttons and the focused input border; red only on critical ones."""
-    # Buttons sit on popouts/modals (surface_container_high), so their resting fill
-    # is _highest and hover/press step past it toward the text color; starting at
-    # _high made them vanish into the dialog until hovered.
+    # Buttons sit on popouts, so they start at _highest or they disappear
     above = mix(c["text"], c["highest"], 0.08)
     pressed = mix(c["text"], c["highest"], 0.14)
     for state, bg in (("default", c["highest"]), ("hover", above), ("active", pressed)):
-        # Secondary buttons ("+ File...", "Reload All").
+        # Secondary buttons
         roles[f"control-secondary-background-{state}"] = bg
         roles[f"control-secondary-text-{state}"] = c["text"]
         roles[f"control-secondary-icon-{state}"] = c["text"]
-        # Primary buttons: accent fill.
+        # Primary buttons
         roles[f"control-primary-background-{state}"] = c["primary"]
         roles[f"control-primary-text-{state}"] = c["on_primary"]
         roles[f"control-primary-icon-{state}"] = c["on_primary"]
-        # Critical secondary ("Disable Account"): neutral fill, red text.
+        # Red secondary buttons (Disable Account)
         roles[f"control-critical-secondary-background-{state}"] = bg
         roles[f"control-critical-secondary-text-{state}"] = c["red"]
         roles[f"control-critical-secondary-icon-{state}"] = c["red"]
-        # Critical primary ("Delete Account"): the palette's red, dark text.
+        # Red primary buttons (Delete Account)
         roles[f"control-critical-primary-background-{state}"] = c["red"]
         roles[f"control-critical-primary-text-{state}"] = c["surface"]
         roles[f"control-critical-primary-icon-{state}"] = c["surface"]
-    # Text inputs and their icons (the search magnifier is --input-icon-default).
+    # Inputs and their icons
     roles.update({
         "input-background-default": c["high"],
         "input-text-default": c["text"],
         "input-placeholder-text-default": c["muted"],
-        # Chat box placeholder ("Message #geral") and markdown syntax (**, `) while typing.
+        # Chat box placeholder and markdown while typing
         "channel-text-area-placeholder": c["muted"],
         "textbox-markdown-syntax": c["muted"],
         "input-icon-default": c["muted"],
         "input-border-default": c["line"],
         "input-border-hover": c["line_hover"],
         "input-border-active": c["primary"],
-        # Scrollbars: outline_variant thumbs on transparent / lowest tracks.
+        # Scrollbars
         "scrollbar-auto-thumb": c["line"],
         "scrollbar-thin-thumb": c["line"],
         "scrollbar-auto-scrollbar-color-thumb": c["line"],
         "scrollbar-auto-scrollbar-color-track": c["lowest"],
-        # Inline code (`code`) and code blocks: a card on the chat surface.
+        # Inline code and code blocks
         "background-code": c["container"],
         "border-normal": c["line"],
         "border-subtle": c["line"],
         "text-code": c["text"],
         "text-default": c["text"],
-        # Discord's translucent grey overlays (rows, chips, hovers) as solid shades.
+        # Discord's see-through greys as solid colors
         "interactive-background-hover": c["high"],
         "interactive-background-active": c["highest"],
         "interactive-background-selected": c["highest"],
@@ -179,14 +165,11 @@ def add_controls(roles, c):
         "background-mod-normal": c["high"],
         "background-mod-strong": c["highest"],
         "background-modifier-active": c["highest"],
-        # Message timestamps ("Yesterday at 10:27 PM"): muted text in the chat.
+        # Timestamps
         "chat-text-muted": c["muted"],
         "text-subtle": c["muted"],
     })
-    # Everything Discord fills with blurple (its "Mana" token table), in the accent.
-    # A hovered mention takes background-brand / interactive-accent-background-hover
-    # with white text, so these use the white-text accent. Translucent ones keep
-    # Discord's own alpha.
+    # Everything blurple, in my accent (white text on hover, so the white-text version)
     a = c["primary"]
     for k in ("background-brand", "interactive-accent-background-hover",
               "interactive-accent-background-selected", "button-outline-brand-background-hover",
@@ -205,8 +188,7 @@ def add_controls(roles, c):
                      ("togglebutton-border-active", "d6"), ("polls-voted-fill", "33"),
                      ("datepicker-range-background-default", "66"), ("datepicker-range-background-hover", "99")):
         roles[k] = a + alpha
-    # Mention text on its translucent pill: the palette's own (light) primary reads
-    # on the dark chat; falls back to the accent.
+    # Mention text on its pill
     roles["mention-foreground"] = c.get("primary_text", a)
     return roles
 

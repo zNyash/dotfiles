@@ -1,7 +1,5 @@
--- Active desktop shell profile: "omarchy" or "noctalia".
--- Stored as one word in ~/.config/hypr/nyash/shell (also read by
--- ~/.local/bin/omarchy-launch-shell and shell-switch). Anything else,
--- including a missing or empty file, means "omarchy".
+-- Active shell: omarchy or noctalia, from ~/.config/hypr/nyash/shell
+-- Anything else or no file means omarchy
 local M = {}
 
 M.default_path = os.getenv("HOME") .. "/.config/hypr/nyash/shell"

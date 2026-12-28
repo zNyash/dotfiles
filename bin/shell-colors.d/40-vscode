@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# VS Code: "Noctalia" theme from a local extension whose theme file Noctalia's
-# vscode template writes. Omarchy: Omarchy's own VS Code theme setter.
+# VS Code: the Noctalia theme, or Omarchy's own on Omarchy
 settings="$HOME/.config/Code/User/settings.json"
 ext_base="$HOME/.vscode/extensions"
 ext="$ext_base/local.noctalia-theme"

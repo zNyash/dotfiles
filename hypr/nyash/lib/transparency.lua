@@ -1,6 +1,5 @@
--- Shared transparency state for rules/opacity.lua and bindings/transparency.lua.
--- Windows are opaque by default. The global mode ("all") makes every window
--- transparent; per-window tags flip a single window against the current mode.
+-- Transparency state for rules/opacity.lua and bindings/transparency.lua
+-- Everything is opaque by default, tags flip single windows
 local M = {}
 
 M.level = "0.9 override 0.9 override" -- active, inactive opacity when transparent

@@ -1,16 +1,6 @@
-// Catppuccin for Discord (catppuccin/discord), compiled with the active shell's
-// palette into a Vencord theme.
-//
-//   deno run -A discord/build.ts update            fetch the theme source and its
-//                                                  Sass packages into the cache
+// Catppuccin for Discord, recolored with my palette into a Vencord theme
+//   deno run -A discord/build.ts update   download the theme source
 //   deno run -A discord/build.ts build --palette FILE | --omarchy | --stock
-//
-// The palette goes through the same mapping as the browser userstyles
-// (browser/userstyles/build.ts toCatppuccin, docs/design-system.md): the Mocha
-// palette module is replaced by it, and Discord's accent ($brand, blue upstream)
-// is the palette's primary like everywhere else. Output:
-// ~/.config/Vencord/themes/noctalia.theme.css (and Vesktop's themes folder when
-// it exists); Vencord reloads it when the file changes.
 import sass from "npm:sass@1.58.0"; // what catppuccin/discord builds with
 import { noctaliaInput, omarchyInput, toCatppuccin } from "../browser/userstyles/build.ts";
 
@@ -54,23 +44,22 @@ function copyDir(from: string, to: string) {
   }
 }
 
-/** The theme's CSS with `pal` as the Mocha palette and primary as the accent;
- *  null keeps Catppuccin's own Mocha. */
+// Theme CSS with my palette (null = Catppuccin's own Mocha)
 export function compileTheme(pal: Palette | null): string {
   const work = Deno.makeTempDirSync({ prefix: "catppuccin-discord-" });
   try {
-    // Sources and packages, with the Mocha palette replaced.
+    // Swap the Mocha palette in the sources
     copyDir(`${cacheDir}/discord/src`, `${work}/src`);
     copyDir(`${cacheDir}/node_modules`, `${work}/node_modules`);
     const scss = `${work}/node_modules/@catppuccin/palette/scss`;
     const swap = new Map<string, string>();
     if (pal) {
-    // Flavor module (`@use ".../mocha" as *`): one variable per name.
+    // Mocha flavor module, one variable per color
     const stockMocha = Deno.readTextFileSync(`${scss}/_mocha.scss`);
     const stock: Record<string, string> = {};
     for (const m of stockMocha.matchAll(/^\$([a-z0-9]+):\s*(#[0-9a-fA-F]{6});/gm)) stock[m[1]] = m[2].toLowerCase();
     Deno.writeTextFileSync(`${scss}/_mocha.scss`, NAMES.map((n) => `$${n}: ${pal[n]};`).join("\n") + "\n");
-    // The map module highlight.js reads: swap the mocha entry's values.
+    // The map highlight.js reads
     const map = Deno.readTextFileSync(`${scss}/_catppuccin.scss`);
     const start = map.indexOf('"mocha": (');
     if (start < 0) throw new Error("no mocha entry in @catppuccin/palette/scss/_catppuccin.scss");
@@ -81,7 +70,7 @@ export function compileTheme(pal: Palette | null): string {
     for (const n of NAMES) swap.set(stock[n], pal[n]);
     }
 
-    // Name it for Vencord's theme list; accent = primary (mauve slot) instead of blue.
+    // Name for Vencord's list, and the accent is primary instead of blue
     const entry = `${work}/src/catppuccin-mocha.theme.scss`;
     let src = Deno.readTextFileSync(entry);
     src = src.replace(/@name Catppuccin Mocha/, "@name Noctalia (Catppuccin)")
@@ -94,7 +83,7 @@ export function compileTheme(pal: Palette | null): string {
       style: "expanded",
       logger: { warn() {}, debug() {} }, // upstream relies on deprecated @import/darken()
     });
-    // Stock Mocha hex values written into the sources directly → the palette's.
+    // Hardcoded Mocha colors -> my palette
     return out.css.replace(/#[0-9a-fA-F]{6}\b/g, (h) => swap.get(h.toLowerCase()) ?? h);
   } finally {
     Deno.removeSync(work, { recursive: true });
@@ -104,7 +93,7 @@ export function compileTheme(pal: Palette | null): string {
 function install(css: string): string[] {
   const written: string[] = [];
   for (const dir of TARGETS) {
-    // Only where the client keeps its themes; Vencord's folder is made for it.
+    // Only write where the client keeps its themes
     if (!dir.includes("/Vencord/") && !existsDir(dir)) continue;
     Deno.mkdirSync(dir, { recursive: true });
     const tmp = `${dir}/.${OUT_NAME}.tmp`;

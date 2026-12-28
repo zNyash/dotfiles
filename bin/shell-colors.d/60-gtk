@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# GTK per profile.
-#   noctalia: adw-gtk3-dark theme + the CSS Noctalia renders from noctalia/templates/gtk{3,4}.css,
-#             linked as ~/.config/gtk-3.0/gtk.css and ~/.config/gtk-4.0/gtk.css.
-#   omarchy:  Colloid-Dark-Catppuccin (GTK 3 theme, GTK 4 links into it).
-# A regular file at a link path (not made by this script) is moved aside once.
+# GTK colors per shell
+#   noctalia: adw-gtk3-dark + Noctalia's CSS
+#   omarchy:  Colloid-Dark-Catppuccin
 gtk3=${GTK_CONFIG_3:-$HOME/.config/gtk-3.0}
 gtk4=${GTK_CONFIG_4:-$HOME/.config/gtk-4.0}
 themes=${GTK_THEMES_DIR:-$HOME/.local/share/themes}
@@ -38,7 +36,7 @@ case $1 in
     ;;
 esac
 sed -i "s/^gtk-theme-name=.*/gtk-theme-name=$name/" "$gtk3/settings.ini" "$gtk4/settings.ini" 2>/dev/null
-# Flip away and back so running GTK 3 apps reload even when the name is unchanged.
+# Flip away and back so open GTK 3 apps reload
 gsettings set org.gnome.desktop.interface gtk-theme Adwaita
 gsettings set org.gnome.desktop.interface gtk-theme "$name"
 exit 0

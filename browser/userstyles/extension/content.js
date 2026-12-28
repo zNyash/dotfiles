@@ -1,16 +1,4 @@
-// Applies this page's userstyles, the way Stylus does it:
-// - The CSS is read synchronously at document_start (Stylus: a sync XHR of a
-//   blob the background prepared), so it's in place before the first paint.
-//   Here it's the build's own files: dist/index.json and
-//   dist/css/<version>/<slug>.json (build.ts writes the CSS before the index).
-// - URL matching follows Stylus's matcher.js: domain() is the host or a
-//   subdomain, url() the URL with or without its #fragment, url-prefix() a
-//   prefix, regexp() the whole URL (^(…)$). Code outside any section (kept as
-//   url-prefix("") by the build) applies everywhere.
-// - The sheet is a constructed stylesheet at the end of
-//   document.adoptedStyleSheets (Stylus's "adoptedStyleSheets" mode): it
-//   cascades after every stylesheet the page has or adds later, and the page's
-//   CSP doesn't apply to it.
+// Applies the userstyles to the page, basically the same way Stylus does it
 (() => {
   if (globalThis.__shellUserstyles) return globalThis.__shellUserstyles.refresh();
 
@@ -72,7 +60,7 @@
         parts.push(cssCache.get(k)[i]);
       }
     }
-    // Incomplete: keep what the page has, unless it has nothing yet.
+    // Not complete yet, so keep what the page has unless it has nothing
     if (!complete && applied !== null) return keepLast();
     const id = complete ? `${index.version}|${keys.join()}` : null;
     if (id === null || id !== applied) {
@@ -91,11 +79,11 @@
   globalThis.__shellUserstyles = { refresh };
   refresh();
 
-  // A page that resets adoptedStyleSheets would drop ours.
+  // Some pages reset adoptedStyleSheets and drop ours
   document.addEventListener("DOMContentLoaded", keepLast, { once: true });
   addEventListener("load", keepLast, { once: true });
-  // A rebuild (new palette) reaches a tab that was in the background when it's shown again.
+  // Palette changed while the tab was in the background
   document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && refresh());
-  // Same document, new URL (single-page apps), from background.js.
+  // Same page, new URL (from background.js)
   chrome.runtime.onMessage.addListener((msg) => void (msg?.type === "refresh" && refresh()));
 })();

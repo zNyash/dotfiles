@@ -18,9 +18,7 @@ utils.replace("SUPER + SHIFT + F11", "Change refresh rate to 165hz", utils.runna
   hl.monitor({ output = "DP-1", mode = "1920x1080@165", position = "0x0", scale = 1 })
 end))
 
--- Gamma / brightness / contrast (wl-gammactl). The launcher keeps it to one
--- instance: pressing again focuses the open window. SHIFT quits it, which
--- resets the screen to normal.
+-- Gamma, brightness and contrast (wl-gammactl). SHIFT quits it and resets the screen
 local gamma = os.getenv("HOME") .. "/.local/bin/wl-gammactl-launch"
 o.bind("SUPER + CTRL + G", "Gamma control", "uwsm-app -- " .. gamma)
 o.bind("SUPER + CTRL + SHIFT + G", "Gamma control (quit and reset)", gamma .. " --quit")

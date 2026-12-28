@@ -1,6 +1,4 @@
--- Only the game itself: osu! stable under Wine ("osu!.exe") or lazer ("osu!").
--- A loose ".*osu.*" also caught terminal tools like the offset suggester,
--- whose launcher class is "org.omarchy.osu-offset-suggester".
+-- Only the game (stable or lazer), not other stuff with osu in the name
 hl.window_rule({
   name = "osu!",
   match = { class = "(?i)^osu!.*$" },

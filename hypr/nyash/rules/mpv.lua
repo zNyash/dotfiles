@@ -1,3 +1,2 @@
--- mpv opens as a centered floating window. mpv sizes the window to the video
--- (capped by autofit-larger in ~/.config/mpv/mpv.conf).
+-- mpv floats centered
 o.window("^mpv$", { float = true, center = true })

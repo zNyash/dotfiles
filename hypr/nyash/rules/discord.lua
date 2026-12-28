@@ -1,7 +1,5 @@
--- Every Discord client (official, Vesktop, Legcord, Equibop, WebCord, web app...)
--- lives on its own special workspace, toggled with SUPER + D.
--- Case-insensitive match on class or title. "silent" keeps Discord from
--- popping the workspace open when it starts (e.g. at autostart).
+-- Every Discord client goes to its own special workspace (SUPER + D)
+-- silent so it doesn't pop open on autostart
 local discord = "(?i).*(discord|vesktop|legcord|armcord|equibop|equicord|webcord|dorion|goofcord).*"
 local DISCORD_WS = "special:discord"
 
@@ -12,7 +10,7 @@ hl.window_rule({
   workspace = DISCORD_WS .. " silent",
 })
 
--- Omarchy/Chromium web apps have a generic class, so also match the initial title.
+-- Web apps have a generic class, so match the title too
 hl.window_rule({
   name = "discord-webapp",
   match = { initial_title = "(?i).*discord.*" },
@@ -20,12 +18,7 @@ hl.window_rule({
   workspace = DISCORD_WS .. " silent",
 })
 
--- SUPER + D (Sunbird / Discord Phoenix):
---   Discord window open  -> toggle the Discord workspace
---   otherwise            -> launch Sunbird through the GoLiveBypass tunnel
--- Phoenix (class com.discord.libdiscord) matches the rule above. When it is
--- closed to the tray, launching again inside the same discord-vpn netns is
--- meant to hand off to the running instance (its local port lives there).
+-- SUPER + D: toggle the Discord workspace if it's open, otherwise open Sunbird through the bypass
 local discord_names = { "discord", "vesktop", "legcord", "armcord", "equibop", "equicord", "webcord", "dorion", "goofcord" }
 
 local function discord_window_open()

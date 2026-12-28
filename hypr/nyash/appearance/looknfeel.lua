@@ -25,8 +25,7 @@ hl.config({
   },
 })
 
--- Software cursor: hardware cursor planes are broken/blank on this RX 550
--- (POLARIS) under RADV, and used to interfere with pen aiming.
+-- Software cursor, the hardware one is broken on my RX 550 and messed with pen aim
 hl.config({
   cursor = {
     no_hardware_cursors = 1,

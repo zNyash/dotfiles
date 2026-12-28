@@ -1,6 +1,5 @@
--- Personal Hyprland config, loaded after Omarchy's defaults.
--- Each folder has a mod.lua that loads the files next to it; comment a line
--- out there to disable that module. Paths are relative to ~/.config/hypr/nyash/.
+-- My Hyprland config, loaded after Omarchy's defaults
+-- Each folder has a mod.lua, comment a line there to turn that thing off
 require("hypr.nyash.lib.utils").load("hypr.nyash", {
   "system.mod",
   "devices.mod",

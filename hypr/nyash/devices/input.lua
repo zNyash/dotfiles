@@ -17,16 +17,13 @@ hl.config({
   },
 })
 
--- Map OpenTabletDriver artist-mode stylus to the main monitor (osu!) so the
--- tablet area maps 1:1 to the game window.
+-- Tablet maps to the main monitor (osu!) so the area is 1:1
 hl.device({
   name = "opentabletdriver-virtual-artist-tablet",
   output = "DP-1",
 })
 
--- OpenTabletDriver reads the CTL-472 via HIDAPI and does not claim it, so the
--- kernel USB HID driver still exposes a duplicate "mouse" that moves the
--- cursor against OTD (double input = sluggish/erratic pen). Ignore it.
+-- Ignore the duplicate mouse the kernel makes for the CTL-472, it fights OTD
 hl.device({
   name = "wacom-co.-ltd.-ctl-472-mouse",
   enabled = false,

@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
-# Shadows /usr/bin/omarchy-launch-shell (~/.local/bin comes first on PATH,
-# see hypr/nyash/system/env.lua), so Omarchy's autostart and
-# omarchy-restart-shell start whichever shell the profile names.
-# Profile: ~/.config/hypr/nyash/shell ("omarchy" | "noctalia"); anything else
-# means omarchy. Switch with `shell-switch`.
+# Replaces Omarchy's omarchy-launch-shell so it starts whichever shell is active
+# (saved in ~/.config/hypr/nyash/shell)
 set -u
 
 profile_file=${SHELL_SWITCH_PROFILE_FILE:-$HOME/.config/hypr/nyash/shell}
@@ -22,12 +19,10 @@ logger -t omarchy-launch-shell "profile=$profile args=$*" 2>/dev/null
 
 [[ $profile == noctalia ]] || exec "$real_launcher" "$@"
 
-# Idempotent: Omarchy may call this again (updates, restarts).
+# Omarchy may call this again, so running it twice is fine
 pgrep -x noctalia >/dev/null && exit 0
 
-# Supervise Noctalia like Omarchy supervises its shell: relaunch after a crash
-# (at most 5 times a minute). A clean exit, a stop by shell-switch (marker
-# file), or a profile change ends supervision.
+# Restart Noctalia if it crashes (5 times a minute max)
 attempts=0
 window_started=$SECONDS
 while true; do
